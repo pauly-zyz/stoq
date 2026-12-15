@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "tsx src/index.ts",
+    "monitor": "tsx src/monitor-cli.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

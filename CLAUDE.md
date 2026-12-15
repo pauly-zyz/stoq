@@ -9,17 +9,17 @@
 
 ## Status tahap
 - [x] Tahap 1 — Library WOTS+ & Merkle (TS) + SPEC.md + fixture JSON
-- [ ] Tahap 2 — Kontrak inti
-- [ ] Tahap 3 — Test keamanan
-- [ ] Tahap 4 — Frontend MVP
-- [ ] Tahap 5 — Testnet (WAJIB izin sebelum deploy)
-- [ ] Tahap 6 — Fee & timelock
-- [ ] Tahap 7 — Registry migrasi darurat
-- [ ] Tahap 8 — Saham ter-tokenisasi (WAJIB riset + izin sebelum coding)
-- [ ] Tahap 9 — Relayer
-- [ ] Tahap 10 — Indexer + transparansi
-- [ ] Tahap 11 — Token $STOQ (WAJIB izin sebelum peluncuran)
-- [ ] Tahap 12 — Persiapan mainnet (TANPA deploy)
+- [x] Tahap 2 — Kontrak inti
+- [x] Tahap 3 — Test keamanan
+- [x] Tahap 4 — Frontend MVP (live di Vercel, mode "belum deploy" sampai alamat kontrak diisi)
+- [~] Tahap 5 — Testnet: skrip deploy + E2E lokal SELESAI; deploy testnet MENUNGGU IZIN
+- [x] Tahap 6 — Fee & timelock
+- [x] Tahap 7 — Registry migrasi darurat
+- [~] Tahap 8 — Saham ter-tokenisasi: riset SELESAI (docs/STAGE8_STOCK_TOKENS_RESEARCH.md); coding MENUNGGU KEPUTUSAN + IZIN
+- [x] Tahap 9 — Relayer
+- [x] Tahap 10 — Indexer + transparansi
+- [x] Tahap 11 — Token $STOQ: kontrak selesai; peluncuran MENUNGGU IZIN (tanpa skrip DEX)
+- [x] Tahap 12 — Persiapan mainnet (TANPA deploy): audit eksternal & mainnet MENUNGGU IZIN
 
 ---
 
@@ -130,3 +130,22 @@ Status: **DISETUJUI pemilik proyek (2026-12-15)**. SPEC.md v1 kini terkunci; per
 - Kunci diturunkan dari seed per (chainId, vaultIndex, setIndex) agar satu kunci WOTS tidak pernah dipakai di dua vault/chain.
 - `payload` di pesan = bytes32 hash dari parameter aksi (lihat SPEC §7).
 - Format tanda tangan on-chain: `bytes` packed 2468 byte (leafIndex u32 BE ‖ 67×32 sigma ‖ 10×32 authPath).
+
+## Perintah (semua tahap)
+- Semua test TS: `pnpm test` (wots, relayer, indexer; relayer/indexer butuh anvil di PATH)
+- Kontrak: `cd contracts && export PATH=/root/.foundry/bin:$PATH && forge test` (fuzz 10k: `FOUNDRY_PROFILE=ci`)
+- Coverage: `forge coverage --ir-minimum --no-match-coverage "(test|script)/"` (lihat docs/COVERAGE.md)
+- Ekspor ABI: `node contracts/scripts-export-abi.mjs` → packages/abi
+- Web dev lokal: `pnpm --filter @stoq/devchain start` lalu `pnpm --filter @stoq/web dev` (NEXT_PUBLIC_NETWORK=local)
+- E2E browser: `pnpm --filter @stoq/web e2e`
+- Monitor: `pnpm --filter @stoq/indexer monitor`
+- Deploy testnet (HANYA setelah izin): `contracts/script/DeployTestnet.s.sol`; mainnet: `DeployMainnet.s.sol` (butuh CONFIRM=I_HAVE_WRITTEN_PERMISSION)
+
+## Keputusan tahap 2–12
+- SPEC Appendix A: tag QUEUE/CANCEL/SET_DELAY/SET_THRESHOLD/MIGRATE; fee dipotong dari `amount`, maks 50 bps, gagal push fee → fee dilewati (tidak pernah memblokir penarikan); registry memakai vaultIndex 0xFFFFFFFF.
+- Vault: ReentrancyGuardTransient (EIP-1153) — WAJIB dicek di testnet.
+- Operasi yang di-queue tetap berlaku setelah rotasi; pengguna harus cancel. UI menampilkan operasi on-chain yang tidak dibuat dari browser ini.
+- Factory & registry dimiliki TimelockController (proposer/executor = Safe, tanpa admin).
+- Worker WOTS di-bundle esbuild → `web/public/wots-worker.js` (Turbopack tidak mem-bundle worker di static export).
+- Vercel: `vercel.json` di root membangun `web/out`. Env NEXT_PUBLIC_* diisi setelah deploy kontrak.
+- Data jaringan Robinhood Chain testnet (46630) dari docs resmi; docs.robinhood.com tidak bisa diakses dari sandbox, sumber dicantumkan di web/lib/networks.ts dan /docs#network.

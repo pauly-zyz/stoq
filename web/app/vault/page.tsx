@@ -388,19 +388,49 @@ function SecurityCard({ state, busy, onRotate, onDelay }: { state: VaultState; b
 
 function QueueCard({ vault, busy, onRun, onCancel }: { vault: Address; busy: boolean; onRun: (l: string, f: () => Promise<string>) => void; onCancel: (id: bigint) => void }) {
   const [items, setItems] = useState<QueuedRecord[]>([]);
+  const [foreign, setForeign] = useState<{ id: string; executeAfter: number }[]>([]);
   const [now, setNow] = useState(Math.floor(Date.now() / 1000));
   useEffect(() => {
-    const load = () => {
-      setItems(queueStore.list(vault));
+    const load = async () => {
+      const local = queueStore.list(vault);
+      setItems(local);
       setNow(Math.floor(Date.now() / 1000));
+      // Operations queued on-chain but not from this browser: possibly someone else holding the phrase.
+      try {
+        const count = await publicClient.readContract({ address: vault, abi: stoqVaultAbi, functionName: 'pendingCount' });
+        const known = new Set(local.map((r) => r.id));
+        const out: { id: string; executeAfter: number }[] = [];
+        for (let i = count > 50n ? count - 50n : 0n; i < count; i++) {
+          if (known.has(i.toString())) continue;
+          const [opHash, executeAfter] = await publicClient.readContract({ address: vault, abi: stoqVaultAbi, functionName: 'pending', args: [i] });
+          if (opHash !== '0x0000000000000000000000000000000000000000000000000000000000000000') out.push({ id: i.toString(), executeAfter: Number(executeAfter) });
+        }
+        setForeign(out);
+      } catch {
+        /* RPC hiccup: keep the previous list */
+      }
     };
     load();
     const t = setInterval(load, 5000);
     return () => clearInterval(t);
   }, [vault, busy]);
-  if (items.length === 0) return null;
+  if (items.length === 0 && foreign.length === 0) return null;
   return (
     <Card title="Queued operations">
+      {foreign.length > 0 && (
+        <div className="mb-4 rounded-lg border border-danger/60 bg-danger/10 p-3 text-sm">
+          <div className="font-semibold text-danger">Operations not created in this browser</div>
+          <p className="mt-1 text-ink-300">If you did not queue these yourself (for example from another device), someone else may know your phrase. Cancel them, then move your funds to a new vault with a new phrase. Rotating keys alone does not cancel queued operations.</p>
+          <ul className="mt-2 space-y-2">
+            {foreign.map((f) => (
+              <li key={f.id} className="flex items-center justify-between gap-2">
+                <span>#{f.id} · {f.executeAfter > now ? `executable in ${Math.ceil((f.executeAfter - now) / 60)} min` : 'executable now'}</span>
+                <Button variant="danger" disabled={busy} onClick={() => onCancel(BigInt(f.id))}>Cancel</Button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <ul className="space-y-3">
         {items.map((r) => (
           <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-ink-700 p-3 text-sm">

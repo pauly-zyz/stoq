@@ -72,5 +72,21 @@
       "createVault": "0xaf1eb521ecb02997f0c46eb14c30ca363fa96af14013a14a327710950e0646db",
       "vault": "0x6DF960485c27A081EC408DA043D21ebB0FDb93b1"
     }
+  },
+  "verification": {
+    "sourcify": "match (creation + runtime) for TimelockController, StoqVaultFactory, EmergencyMigrationRegistry, StoqVault implementation",
+    "links": {
+      "TimelockController": "https://repo.sourcify.dev/4663/0x705047692aD56B5b0bb6BB2aC6d675B23344E5D5",
+      "StoqVaultFactory": "https://repo.sourcify.dev/4663/0x6F6A20Ce6262004705E4248531cBf9Cefa885600",
+      "EmergencyMigrationRegistry": "https://repo.sourcify.dev/4663/0x5054c6343e1555DCdCad8A36f84970388ec8C2dA",
+      "StoqVault": "https://repo.sourcify.dev/4663/0x61f45903579bDbBe1bA9af7e6140a42aCeA751CB"
+    }
+  },
+  "tokens": {
+    "USDG": {
+      "address": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "source": "https://docs.paxos.com/guides/stablecoin/usdg/mainnet",
+      "checked": "name Global Dollar, symbol USDG, decimals 6, not paused; transfer into and out of a vault simulated OK (2026-12-15)"
+    }
   }
 }

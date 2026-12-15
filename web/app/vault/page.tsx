@@ -5,7 +5,7 @@ import { formatEther, formatUnits, getAddress, isAddress, parseEther, parseUnits
 import { erc20Abi, stoqVaultAbi } from '@stoq/abi';
 import { decryptMnemonic, isLowOnKeys, LOW_KEYS_THRESHOLD, normalizeMnemonic, validateMnemonic, type KeySetContext } from '@stoq/wots';
 import { Button, Card, Input, Mono, Notice, Progress, Stat } from '@/components/ui';
-import { config, deployed, ZERO } from '@/lib/config';
+import { config, deployed, depositCaps, ZERO } from '@/lib/config';
 import { publicClient } from '@/lib/wagmi';
 import { store } from '@/lib/storage';
 import { leafStatus, readVault, tokenInfo, type VaultState } from '@/lib/vault';
@@ -157,7 +157,7 @@ function Dashboard({ vault }: { vault: Address }) {
       )}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <DepositCard vault={vault} onDone={refresh} />
+        <DepositCard vault={vault} state={state} onDone={refresh} />
         <UnlockCard vault={vault} state={state} ctx={ctx} setCtx={setCtx} getWorker={getWorker} />
         {ctx && state && exists && (
           <>
@@ -180,17 +180,29 @@ function Dashboard({ vault }: { vault: Address }) {
   );
 }
 
-function DepositCard({ vault, onDone }: { vault: Address; onDone: () => void }) {
+function DepositCard({ vault, state, onDone }: { vault: Address; state: VaultState | null; onDone: () => void }) {
   const [amount, setAmount] = useState('');
   const [asset, setAsset] = useState<'ETH' | 'USDG'>('ETH');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const capStr = asset === 'ETH' ? depositCaps.ETH : depositCaps.USDG;
+  const decimals = asset === 'ETH' ? 18 : 6;
+  const capWei = capStr ? parseUnits(capStr, decimals) : null;
+  const held = (asset === 'ETH' ? state?.eth : state?.usdg) ?? 0n;
+  let parsed: bigint | null = null;
+  try {
+    parsed = amount ? parseUnits(amount, decimals) : null;
+  } catch {
+    parsed = null;
+  }
+  const overCap = capWei !== null && parsed !== null && held + parsed > capWei;
   async function deposit() {
+    if (overCap) return;
     setBusy(true);
     setErr('');
     try {
-      if (asset === 'ETH') await sendEthAndWait(vault, parseEther(amount));
-      else await writeAndWait({ address: config.usdg!, abi: erc20Abi as never, functionName: 'transfer', args: [vault, parseUnits(amount, 6)] });
+      if (asset === 'ETH') await sendEthAndWait(vault, parsed!);
+      else await writeAndWait({ address: config.usdg!, abi: erc20Abi as never, functionName: 'transfer', args: [vault, parsed!] });
       setAmount('');
       onDone();
     } catch (e) {
@@ -208,8 +220,14 @@ function DepositCard({ vault, onDone }: { vault: Address; onDone: () => void }) 
           {config.usdg && <option>USDG</option>}
         </select>
         <Input className="flex-1" placeholder="0.0" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
-        <Button onClick={() => void deposit()} disabled={busy || !amount}>{busy ? '…' : 'Deposit'}</Button>
+        <Button onClick={() => void deposit()} disabled={busy || !amount || parsed === null || overCap}>{busy ? '…' : 'Deposit'}</Button>
       </div>
+      {capStr && (
+        <p className={`mt-2 text-xs ${overCap ? 'text-danger' : 'text-ink-400'}`}>
+          Beta limit: this website lets a vault hold at most {capStr} {asset} while the contracts are unaudited.
+          {overCap && ` This deposit would bring the vault to ${formatUnits(held + parsed!, decimals)} ${asset}.`}
+        </p>
+      )}
       {err && <div className="mt-3"><Notice tone="danger">{err}</Notice></div>}
     </Card>
   );

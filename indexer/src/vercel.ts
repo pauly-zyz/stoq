@@ -12,7 +12,7 @@ const handler = createChainIndexHandler({
   client: createPublicClient({ chain, transport: http(RPC), batch: { multicall: true } }) as never,
   factory: getAddress(process.env.FACTORY_ADDRESS || '0x6F6A20Ce6262004705E4248531cBf9Cefa885600'),
   startBlock: BigInt(process.env.START_BLOCK || 138811249),
-  tvlTokens: (process.env.TVL_TOKENS || '').split(',').map((s) => s.trim()).filter((a) => isAddress(a)).map((a) => getAddress(a) as Address),
+  tvlTokens: (process.env.TVL_TOKENS || '0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168').split(',').map((s) => s.trim()).filter((a) => isAddress(a)).map((a) => getAddress(a) as Address),
   basePath: '/api/indexer',
 });
 

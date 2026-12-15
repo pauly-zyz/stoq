@@ -2,6 +2,7 @@
 //   /                -> web/out (Next.js static export, strict CSP)
 //   /api/relayer/*   -> relayer/src/vercel.ts   (needs RELAYER_PRIVATE_KEY in Vercel env)
 //   /api/indexer/*   -> indexer/src/vercel.ts   (stateless, CDN-cached)
+//   /api/monitor     -> indexer/src/monitor-vercel.ts (Vercel Cron every 5 min; alerts to ALERT_WEBHOOK)
 // Security headers live here (vercel.json "headers" are not applied to Build Output API deployments).
 import { execSync } from 'node:child_process';
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -15,11 +16,11 @@ rmSync(OUT, { recursive: true, force: true });
 mkdirSync(`${OUT}/static`, { recursive: true });
 cpSync('web/out', `${OUT}/static`, { recursive: true });
 
-for (const name of ['relayer', 'indexer']) {
+for (const [name, entry] of [['relayer', 'relayer/src/vercel.ts'], ['indexer', 'indexer/src/vercel.ts'], ['monitor', 'indexer/src/monitor-vercel.ts']]) {
   const dir = `${OUT}/functions/api/${name}.func`;
   mkdirSync(dir, { recursive: true });
   await build({
-    entryPoints: [`${name}/src/vercel.ts`],
+    entryPoints: [entry],
     bundle: true,
     platform: 'node',
     format: 'esm',
@@ -43,6 +44,7 @@ const security = {
 };
 const config = {
   version: 3,
+  crons: [{ path: '/api/monitor', schedule: '*/5 * * * *' }],
   routes: [
     { src: '^/(.*)$', headers: security, continue: true },
     // functions: pass the sub-path as a query parameter (robust to how the platform rewrites req.url)

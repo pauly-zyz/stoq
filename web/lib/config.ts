@@ -25,4 +25,17 @@ export const config = {
 };
 
 export const deployed = config.factory !== null;
+
+/**
+ * Guarded-beta deposit caps per vault (LAUNCH_CHECKLIST §D), enforced by this website only:
+ * the contracts accept any transfer. Override with NEXT_PUBLIC_DEPOSIT_CAP_ETH / _USDG (decimal
+ * units, "0" = no cap). Only applied on mainnet presets.
+ */
+function cap(v: string | undefined, fallback: string): string | null {
+  const x = (v ?? fallback).trim();
+  return x === '0' || x === '' ? null : x;
+}
+export const depositCaps = config.preset.testnet
+  ? { ETH: null, USDG: null }
+  : { ETH: cap(process.env.NEXT_PUBLIC_DEPOSIT_CAP_ETH, '1'), USDG: cap(process.env.NEXT_PUBLIC_DEPOSIT_CAP_USDG, '2500') };
 export const ZERO: Address = '0x0000000000000000000000000000000000000000';

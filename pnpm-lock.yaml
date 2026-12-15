@@ -8,6 +8,52 @@ importers:
 
   .: {}
 
+  indexer:
+    dependencies:
+      '@stoq/abi':
+        specifier: workspace:*
+        version: link:../packages/abi
+      viem:
+        specifier: ^2.58.13
+        version: 2.58.13(typescript@7.0.2)
+    devDependencies:
+      '@stoq/devchain':
+        specifier: workspace:*
+        version: link:../packages/devchain
+      '@stoq/wots':
+        specifier: workspace:*
+        version: link:../packages/wots
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      tsx:
+        specifier: ^4.23.16
+        version: 4.23.16
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
+
+  packages/abi: {}
+
+  packages/devchain:
+    dependencies:
+      viem:
+        specifier: ^2.58.13
+        version: 2.58.13(typescript@7.0.2)
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      tsx:
+        specifier: ^4.23.16
+        version: 4.23.16
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+
   packages/wots:
     dependencies:
       '@noble/hashes':
@@ -29,6 +75,34 @@ importers:
       viem:
         specifier: ^2.58.13
         version: 2.58.13(typescript@7.0.2)
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
+
+  relayer:
+    dependencies:
+      '@stoq/abi':
+        specifier: workspace:*
+        version: link:../packages/abi
+      '@stoq/wots':
+        specifier: workspace:*
+        version: link:../packages/wots
+      viem:
+        specifier: ^2.58.13
+        version: 2.58.13(typescript@7.0.2)
+    devDependencies:
+      '@stoq/devchain':
+        specifier: workspace:*
+        version: link:../packages/devchain
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      tsx:
+        specifier: ^4.23.16
+        version: 4.23.16
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))

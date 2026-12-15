@@ -18,9 +18,10 @@ function origin(u) {
 }
 
 const presetRpc = {
+  'robinhood-mainnet': 'https://rpc.mainnet.chain.robinhood.com',
   'robinhood-testnet': 'https://rpc.testnet.chain.robinhood.com',
   local: 'http://127.0.0.1:8545',
-}[process.env.NEXT_PUBLIC_NETWORK || 'robinhood-testnet'];
+}[process.env.NEXT_PUBLIC_NETWORK || 'robinhood-mainnet'];
 
 const connect = new Set(["'self'"]);
 for (const u of [process.env.NEXT_PUBLIC_RPC_URL || presetRpc, process.env.NEXT_PUBLIC_RELAYER_URL, process.env.NEXT_PUBLIC_INDEXER_URL]) {

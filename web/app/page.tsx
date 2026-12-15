@@ -59,7 +59,7 @@ export default function Landing() {
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-ink-300">
             <li>Robinhood Chain itself and the token contracts you hold still use ECDSA. Stoq does not make them quantum-resistant.</li>
             <li>Assets outside your vault, and your Stoq recovery phrase if it is stolen.</li>
-            <li>Bugs: the contracts are unaudited and on testnet only.</li>
+            <li>Bugs: the contracts have not been externally audited yet.</li>
           </ul>
           <Link href="/docs/#threat-model" className="mt-4 inline-block text-sm text-accent hover:underline">Read the full threat model →</Link>
         </div>

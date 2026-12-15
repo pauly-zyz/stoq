@@ -19,7 +19,7 @@
 - [x] Tahap 9 — Relayer
 - [x] Tahap 10 — Indexer + transparansi
 - [x] Tahap 11 — Token $STOQ: kontrak selesai; peluncuran MENUNGGU IZIN (tanpa skrip DEX)
-- [~] Tahap 12 — Persiapan mainnet selesai; deploy mainnet DIIZINKAN owner (2026-12-15, tanpa audit eksternal), menunggu data jaringan, Safe, dan kunci deployer
+- [x] Tahap 12 — Persiapan mainnet selesai; **MAINNET TER-DEPLOY 2026-12-15** atas perintah owner, tanpa audit eksternal (docs/MAINNET_DEPLOYMENT.md). Audit eksternal masih harus dilakukan.
 
 ---
 
@@ -150,3 +150,11 @@ Status: **DISETUJUI pemilik proyek (2026-12-15)**. SPEC.md v1 kini terkunci; per
 - Worker WOTS di-bundle esbuild → `web/public/wots-worker.js` (Turbopack tidak mem-bundle worker di static export).
 - Vercel: `vercel.json` di root membangun `web/out`. Env NEXT_PUBLIC_* diisi setelah deploy kontrak.
 - Data jaringan Robinhood Chain testnet (46630) dari docs resmi; docs.robinhood.com tidak bisa diakses dari sandbox, sumber dicantumkan di web/lib/networks.ts dan /docs#network.
+
+## Deploy mainnet (2026-12-15)
+- Alamat: `contracts/deployments/robinhood-mainnet.json` dan `web/lib/deployments.ts` (website default ke mainnet).
+- Factory 0x6F6A20Ce6262004705E4248531cBf9Cefa885600 · Registry 0x5054c6343e1555DCdCad8A36f84970388ec8C2dA · Timelock 0x705047692aD56B5b0bb6BB2aC6d675B23344E5D5 · Safe 2-dari-2 0x802D84b19F68D32E2aeFa2C74465B0818dD40c9f.
+- Kunci deployer hanya ada di `contracts/.env` di sandbox (tidak di git) dan tidak punya peran apa pun setelah deploy.
+- Verifikasi Blockscout belum selesai: API diblokir Cloudflare, jadi harus manual (lihat docs/MAINNET_DEPLOYMENT.md).
+- Node fetch di sandbox: jalankan dengan `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt`.
+- Smoke test: `indexer/scripts/smoke-mainnet.ts`. JANGAN pipe output-nya ke `head` (proses terputus dan dana tes terkunci; 0.0001 ETH sudah terkunci karena ini).

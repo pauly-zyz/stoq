@@ -1,0 +1,76 @@
+{
+  "network": "Robinhood Chain mainnet",
+  "chainId": 4663,
+  "deployedAt": "2026-12-15",
+  "deployer": "0x751d325706151A7d16D8Df146082eE31C1078A40",
+  "commit": "11b10eb",
+  "compiler": "v0.8.28+commit.7893614a",
+  "optimizer": {
+    "enabled": true,
+    "runs": 10000
+  },
+  "evmVersion": "cancun",
+  "explorer": "https://robinhoodchain.blockscout.com",
+  "contracts": {
+    "Safe": {
+      "address": "0x802D84b19F68D32E2aeFa2C74465B0818dD40c9f",
+      "type": "Safe v1.4.1 (SafeL2 proxy)",
+      "owners": [
+        "0xF4Ec212DfeC6f159EEC5b9b79c299C863e86Cdc3",
+        "0x4b08C1DbE28e4e260037299e8cb4B34c7FBe2195"
+      ],
+      "threshold": 2,
+      "tx": "0xd8b87f1a7edc3a2403177db7241e3985d34cb089fe1b9f7023f5eab1ac3f9657"
+    },
+    "TimelockController": {
+      "address": "0x705047692aD56B5b0bb6BB2aC6d675B23344E5D5",
+      "minDelay": 172800,
+      "proposers": [
+        "0x802D84b19F68D32E2aeFa2C74465B0818dD40c9f"
+      ],
+      "executors": [
+        "0x802D84b19F68D32E2aeFa2C74465B0818dD40c9f"
+      ],
+      "admin": null,
+      "tx": "0x9c351f59dc788ad3c65ce60e8d747dda6b6d536b040a5ab1159761678444cc12",
+      "constructorArgs": "0x000000000000000000000000000000000000000000000000000000000002a300000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000802d84b19f68d32e2aefa2c74465b0818dd40c9f0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000802d84b19f68d32e2aefa2c74465b0818dd40c9f"
+    },
+    "StoqVaultFactory": {
+      "address": "0x6F6A20Ce6262004705E4248531cBf9Cefa885600",
+      "owner": "0x705047692aD56B5b0bb6BB2aC6d675B23344E5D5",
+      "feeBps": 0,
+      "feeRecipient": "0x802D84b19F68D32E2aeFa2C74465B0818dD40c9f",
+      "tx": "0x354ea15f96f3720d3b8d635986b0c3cf6ae3e3e0d64b7cec71ebcd98c956115e",
+      "constructorArgs": "0x000000000000000000000000705047692ad56b5b0bb6bb2ac6d675b23344e5d50000000000000000000000000000000000000000000000000000000000000000000000000000000000000000802d84b19f68d32e2aefa2c74465b0818dd40c9f"
+    },
+    "StoqVault (implementation)": {
+      "address": "0x61f45903579bDbBe1bA9af7e6140a42aCeA751CB",
+      "createdBy": "StoqVaultFactory constructor",
+      "constructorArgs": "0x0000000000000000000000006f6a20ce6262004705e4248531cbf9cefa885600"
+    },
+    "EmergencyMigrationRegistry": {
+      "address": "0x5054c6343e1555DCdCad8A36f84970388ec8C2dA",
+      "owner": "0x705047692aD56B5b0bb6BB2aC6d675B23344E5D5",
+      "tx": "0xe6efdb401b21d998cdef88c2e24b2bcf220f614e55bdbc9c555de68a9e3e76dc",
+      "constructorArgs": "0x000000000000000000000000705047692ad56b5b0bb6bb2ac6d675b23344e5d50000000000000000000000006f6a20ce6262004705e4248531cbf9cefa885600"
+    }
+  },
+  "checks": {
+    "eth_chainId": "0x1237",
+    "eip1153": "TSTORE/TLOAD ok via eth_call",
+    "mcopy": "ok",
+    "smokeTest": {
+      "vault": "0xF1a0Bf48Fe7C3a9d739415E2117f8Ee42360507E",
+      "createVault": "0x5fd2d6c000ce844542df605d5589c1ba8a40114dac19c01aa3c8251fc6d4c348",
+      "deposit": "0x06c2f49a296d90167bd45ad77dd340345fa724eb171dd07898fde6e1192f3670",
+      "withdrawWots": "0x2574f98bda6da4cdcbb67d5eb9657df5c324799c2ddf47b1d1f1614dd1d6050b",
+      "withdrawGas": 215544,
+      "replayRejected": true
+    },
+    "strandedTestVault": {
+      "note": "First smoke-test run was interrupted after the deposit; its throwaway phrase was discarded, so 0.0001 ETH is permanently locked in this test vault. Not user funds.",
+      "createVault": "0xaf1eb521ecb02997f0c46eb14c30ca363fa96af14013a14a327710950e0646db",
+      "vault": "0x6DF960485c27A081EC408DA043D21ebB0FDb93b1"
+    }
+  }
+}

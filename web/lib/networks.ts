@@ -30,8 +30,30 @@ export const robinhoodTestnet: NetworkPreset = {
     { label: 'Robinhood Chain docs — Connecting', url: 'https://docs.robinhood.com/chain/connecting' },
     { label: 'chainid.network — 46630', url: 'https://chainid.network/chain/46630/' },
   ],
-  note: 'Testnet only. Mainnet (chain ID 4663) is intentionally disabled until an external audit is complete.',
+  note: 'Testnet. Test funds only.',
   testnet: true,
+};
+
+/**
+ * Robinhood Chain mainnet. chain ID 4663 confirmed directly with eth_chainId on the RPC (2026-12-15);
+ * RPC and explorer from Robinhood's docs as cited by the sources below.
+ */
+export const robinhoodMainnet: NetworkPreset = {
+  key: 'robinhood-mainnet',
+  chain: defineChain({
+    id: 4663,
+    name: 'Robinhood Chain',
+    nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
+    rpcUrls: { default: { http: ['https://rpc.mainnet.chain.robinhood.com'] } },
+    blockExplorers: { default: { name: 'Robinhood Chain Explorer (Blockscout)', url: 'https://robinhoodchain.blockscout.com' } },
+  }),
+  sources: [
+    { label: 'Robinhood Chain docs — Connecting', url: 'https://docs.robinhood.com/chain/connecting' },
+    { label: 'Bitquery — chain ID 4663, RPC, explorer', url: 'https://docs.bitquery.io/docs/blockchain/robinhood/robinhood-chain-rpc-chain-id/' },
+    { label: 'Goldsky — Robinhood Chain RPC', url: 'https://goldsky.com/blog/robinhood-chain-rpc-endpoint' },
+  ],
+  note: 'Mainnet. Chain ID 4663 was confirmed directly on the RPC (eth_chainId). Stoq contracts are NOT externally audited yet: use small amounts only.',
+  testnet: false,
 };
 
 export const localAnvil: NetworkPreset = {
@@ -48,4 +70,4 @@ export const localAnvil: NetworkPreset = {
   testnet: true,
 };
 
-export const PRESETS: Record<string, NetworkPreset> = { [robinhoodTestnet.key]: robinhoodTestnet, [localAnvil.key]: localAnvil };
+export const PRESETS: Record<string, NetworkPreset> = { [robinhoodMainnet.key]: robinhoodMainnet, [robinhoodTestnet.key]: robinhoodTestnet, [localAnvil.key]: localAnvil };

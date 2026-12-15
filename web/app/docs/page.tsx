@@ -54,7 +54,7 @@ export default function Docs() {
             <li>Robinhood Chain itself, its sequencer and bridges — they use ECDSA.</li>
             <li>The token contracts (USDG, stock tokens): their issuers can pause, freeze or upgrade them according to their own rules.</li>
             <li>Theft of your Stoq phrase, malware on your device, or a malicious browser extension.</li>
-            <li>Smart-contract bugs. The code is unaudited and runs on testnet only.</li>
+            <li>Smart-contract bugs. The code has not been externally audited yet, and vaults cannot be upgraded or paused: a bug cannot be patched by anyone.</li>
             <li>Assets that are not in your vault.</li>
           </ul>
         </div>

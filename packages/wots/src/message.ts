@@ -13,6 +13,11 @@ export function domainTag(name: string): Uint8Array {
 export const DOMAIN = {
   WITHDRAW: domainTag('WITHDRAW'),
   ROTATE: domainTag('ROTATE'),
+  QUEUE: domainTag('QUEUE'),
+  CANCEL: domainTag('CANCEL'),
+  SET_DELAY: domainTag('SET_DELAY'),
+  SET_THRESHOLD: domainTag('SET_THRESHOLD'),
+  MIGRATE: domainTag('MIGRATE'),
 } as const;
 export type Action = keyof typeof DOMAIN;
 
@@ -80,4 +85,58 @@ export function buildWithdrawMessage(ctx: { chainId: bigint | number; vault: Add
 
 export function buildRotateMessage(ctx: { chainId: bigint | number; vault: Address; nonce: bigint | number }, p: RotateParams): Uint8Array {
   return buildMessage({ ...ctx, domainTag: DOMAIN.ROTATE, payload: rotatePayload(p) });
+}
+
+// ---------------------------------------------------------------- SPEC Appendix A
+
+export const MAX_DELAY_SECONDS = 30n * 24n * 3600n;
+
+/** keccak256(abi.encode(uint256 newDelay)) */
+export function setDelayPayload(newDelay: bigint): Uint8Array {
+  if (newDelay < 0n || newDelay > MAX_DELAY_SECONDS) throw new Error('delay out of range');
+  return keccak256(u256(newDelay));
+}
+
+/** keccak256(abi.encode(address token, uint256 newThreshold)) */
+export function setThresholdPayload(token: Address, newThreshold: bigint): Uint8Array {
+  return keccak256(concat(addressWord(token), u256(newThreshold)));
+}
+
+/** keccak256(abi.encode(uint256 queueId)) */
+export function cancelPayload(queueId: bigint): Uint8Array {
+  return keccak256(u256(queueId));
+}
+
+export type QueueableAction = 'WITHDRAW' | 'ROTATE' | 'SET_DELAY' | 'SET_THRESHOLD';
+
+/** keccak256(abi.encode(bytes32 innerTag, bytes32 innerPayload)) */
+export function queuePayload(inner: QueueableAction, innerPayload: BytesLike): Uint8Array {
+  return keccak256(concat(DOMAIN[inner], toBytes(innerPayload, 32, 'innerPayload')));
+}
+
+export interface MigrateParams {
+  account: Address;
+  token: Address;
+  amount: bigint;
+  destinationVault: Address;
+  deadline: bigint;
+}
+
+/** keccak256(abi.encode(address account, address token, uint256 amount, address destinationVault, uint256 deadline)) */
+export function migratePayload(p: MigrateParams): Uint8Array {
+  return keccak256(concat(addressWord(p.account), addressWord(p.token), u256(p.amount), addressWord(p.destinationVault), u256(p.deadline)));
+}
+
+/** keccak256(abi.encode(bytes32 root, bytes32 pubSeed)) */
+export function registryCommitment(root: BytesLike, pubSeed: BytesLike): Uint8Array {
+  return keccak256(concat(toBytes(root, 32, 'root'), toBytes(pubSeed, 32, 'pubSeed')));
+}
+
+/** vaultIndex reserved for the emergency-registry key set (SPEC A.5). */
+export const REGISTRY_VAULT_INDEX = 0xffffffff;
+
+/** Protocol fee deducted from `amount` (SPEC A.3). */
+export function protocolFee(amount: bigint, feeBps: bigint): bigint {
+  const bps = feeBps > 50n ? 50n : feeBps;
+  return (amount * bps) / 10000n;
 }

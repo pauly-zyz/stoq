@@ -270,3 +270,56 @@ stored in plaintext and never written to logs or the console.
    (including reverted ones), e.g. via the indexer (stage 10); until that is
    available it must start from `max(used leaf) + 1` and warn the user.
 4. Warn the user when fewer than 50 unburned leaves remain; rotate before 0.
+
+---
+
+## Appendix A — actions added in stages 6–7 (append-only; no existing byte changed)
+
+### A.1 New domain tags (same rule as §8.1)
+
+| NAME | purpose | stage |
+|---|---|---|
+| `QUEUE` | queue a timelocked operation | 6 |
+| `CANCEL` | cancel a queued operation | 6 |
+| `SET_DELAY` | set the vault's withdrawal timelock delay | 6 |
+| `SET_THRESHOLD` | set a per-token instant-withdraw threshold | 6 |
+| `MIGRATE` | emergency migration via the registry | 7 |
+
+### A.2 Payloads
+
+```
+SET_DELAY      : H(abi.encode(uint256 newDelay))                       // seconds, ≤ 30 days
+SET_THRESHOLD  : H(abi.encode(address token, uint256 newThreshold))
+CANCEL         : H(abi.encode(uint256 queueId))
+QUEUE          : H(abi.encode(bytes32 innerTag, bytes32 innerPayload))
+                 innerTag ∈ {WITHDRAW, ROTATE, SET_DELAY, SET_THRESHOLD} DOMAIN_TAGs,
+                 innerPayload = the payload that action would have (§8.3 / above)
+MIGRATE        : H(abi.encode(address account, address token, uint256 amount, address destinationVault, uint256 deadline))
+```
+
+For `MIGRATE`, the message fields of §8.2 are: `vault = address(registry)`,
+`nonce = registry.nonces(account)`.
+
+### A.3 Withdrawal amounts and protocol fee (stage 6)
+
+The vault debits `amount + relayerFee`. The protocol fee is
+`floor(amount × feeBps / 10000)` with `feeBps ≤ 50` (0.5 %, hard-coded) and is
+deducted from `amount`: `to` receives `amount − protocolFee`, `relayer` receives
+`relayerFee`. If the fee transfer to the fee recipient fails, the fee is skipped
+(the user receives the full `amount`); fee infrastructure can never block a withdrawal.
+
+### A.4 Timelock rules (stage 6)
+
+While `delay > 0`:
+- `withdraw` is instant only if `amount + relayerFee < threshold[token]`
+  (default threshold 0 ⇒ every withdrawal must be queued);
+- `rotateRoot`, decreasing `delay`, and raising a threshold must be queued;
+- increasing `delay`, lowering a threshold, and `cancel` are instant.
+Queued operations execute after `delay` (snapshotted at queue time) and can be
+executed by anyone; they do not consume a nonce or a leaf at execution.
+
+### A.5 Registry key set (stage 7, client convention)
+
+The emergency registry commitment uses its own key set so it never shares leaves
+with a vault: `ctx = (chainId, vaultIndex = 0xFFFFFFFF, setIndex = 0)` in §10.
+Commitment: `H(abi.encode(bytes32 root, bytes32 pubSeed))`.

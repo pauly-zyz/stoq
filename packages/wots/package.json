@@ -9,7 +9,7 @@
     ".": "./src/index.ts",
     "./worker": "./src/worker.ts"
   },
-  "sideEffects": false,
+  "sideEffects": ["./src/worker.ts", "./dist/worker.js"],
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",

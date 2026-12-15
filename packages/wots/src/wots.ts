@@ -1,6 +1,6 @@
 /** WOTS+ one-time signatures, SPEC.md §5–§6. */
-import { LEN, LEN1, N, NUM_LEAVES, W } from './params.js';
-import { chainInPlace, leafHash, prfInto } from './hash.js';
+import { LEN, LEN1, N, NUM_LEAVES, W } from './params';
+import { chainInPlace, leafHash, prfInto } from './hash';
 
 /** Message digest -> 67 base-16 digits (64 message + 3 checksum), SPEC §5. */
 export function messageDigits(m: Uint8Array): number[] {

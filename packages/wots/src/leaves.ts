@@ -1,5 +1,5 @@
 /** Leaf selection, SPEC.md §12. */
-import { LOW_KEYS_THRESHOLD, NUM_LEAVES } from './params.js';
+import { LOW_KEYS_THRESHOLD, NUM_LEAVES } from './params';
 
 export type LeafPredicate = (leafIndex: number) => boolean;
 

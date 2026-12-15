@@ -1,8 +1,8 @@
 /** XMSS-style Merkle tree of height 10, SPEC.md §7. */
-import { N, NUM_LEAVES, TREE_HEIGHT } from './params.js';
-import { node } from './hash.js';
-import { equalBytes } from './bytes.js';
-import { assertLeafIndex } from './wots.js';
+import { N, NUM_LEAVES, TREE_HEIGHT } from './params';
+import { node } from './hash';
+import { equalBytes } from './bytes';
+import { assertLeafIndex } from './wots';
 
 /** levels[0] = leaves, levels[10] = [root]. */
 export type MerkleTree = Uint8Array[][];

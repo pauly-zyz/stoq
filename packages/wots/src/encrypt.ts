@@ -3,7 +3,7 @@
  * AES-256-GCM, key from PBKDF2-HMAC-SHA256 with >= 600k iterations. WebCrypto
  * only (browser, Web Worker, Node >= 20).
  */
-import { fromHex, toHex, utf8 } from './bytes.js';
+import { fromHex, toHex, utf8 } from './bytes';
 
 export const MIN_PBKDF2_ITERATIONS = 600_000;
 const AAD = utf8('STOQ/v1/seed-vault');

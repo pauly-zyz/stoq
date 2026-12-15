@@ -1,0 +1,33 @@
+{
+  "name": "@stoq/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/build-worker.mjs && next dev",
+    "build": "node scripts/build-worker.mjs && next build && node scripts/csp.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "echo 'web: see e2e'",
+    "e2e": "node e2e/flow.mjs"
+  },
+  "dependencies": {
+    "@stoq/abi": "workspace:*",
+    "@stoq/wots": "workspace:*",
+    "@tanstack/react-query": "^5.108.7",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "viem": "^2.58.13",
+    "wagmi": "^3.7.12"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "0.28.2",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2"
+  }
+}

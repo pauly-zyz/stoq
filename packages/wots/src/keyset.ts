@@ -2,11 +2,11 @@
  * Key-set level API: keygen (1024 one-time keys -> Merkle root), signing and
  * local verification.
  */
-import { NUM_LEAVES, N } from './params.js';
-import { wotsLeaf, wotsLeafFromSig, wotsSign, assertLeafIndex } from './wots.js';
-import { authPath, buildTree, type MerkleTree, treeRoot, verifyMerkleProof } from './merkle.js';
-import { type Signature, decodeSignature, encodeSignature } from './signature.js';
-import { type BytesLike, toBytes } from './bytes.js';
+import { NUM_LEAVES, N } from './params';
+import { wotsLeaf, wotsLeafFromSig, wotsSign, assertLeafIndex } from './wots';
+import { authPath, buildTree, type MerkleTree, treeRoot, verifyMerkleProof } from './merkle';
+import { type Signature, decodeSignature, encodeSignature } from './signature';
+import { type BytesLike, toBytes } from './bytes';
 
 /** Public key of a key set (SPEC §7): what the vault stores. */
 export interface PublicKeySet {

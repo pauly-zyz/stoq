@@ -1,6 +1,6 @@
 /** Signed message construction, SPEC.md §8. Byte-identical to Solidity abi.encode. */
-import { keccak256 } from './hash.js';
-import { addressWord, type BytesLike, concat, toBytes, u256, utf8 } from './bytes.js';
+import { keccak256 } from './hash';
+import { addressWord, type BytesLike, concat, toBytes, u256, utf8 } from './bytes';
 
 export type Address = `0x${string}`;
 

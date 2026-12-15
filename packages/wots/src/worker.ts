@@ -2,7 +2,7 @@
  * Web Worker entry. Usage (web):
  *   new Worker(new URL('@stoq/wots/worker', import.meta.url), { type: 'module' })
  */
-import { createWorkerHandler, type WorkerRequest } from './worker-protocol.js';
+import { createWorkerHandler, type WorkerRequest } from './worker-protocol';
 
 declare const self: {
   postMessage(m: unknown): void;

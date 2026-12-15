@@ -4,9 +4,9 @@
  */
 import { entropyToMnemonic, generateMnemonic as bip39Generate, mnemonicToSeed, mnemonicToSeedSync, validateMnemonic as bip39Validate } from '@scure/bip39';
 import { wordlist } from '@scure/bip39/wordlists/english.js';
-import { keccak256 } from './hash.js';
-import { concat, u256, u32, utf8 } from './bytes.js';
-import type { KeySetSeeds } from './keyset.js';
+import { keccak256 } from './hash';
+import { concat, u256, u32, utf8 } from './bytes';
+import type { KeySetSeeds } from './keyset';
 
 export const MNEMONIC_WORDS = 24;
 export { wordlist as ENGLISH_WORDLIST };

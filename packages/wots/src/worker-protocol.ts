@@ -3,11 +3,11 @@
  * 1024-key generation never blocks the UI thread. The mnemonic is sent to the
  * worker once ("unlock"); afterwards only public data and signatures leave it.
  */
-import { createSigner, type Signer } from './keyset.js';
-import { encodeSignature } from './signature.js';
-import { deriveKeySetSeeds, masterSeedFromMnemonic, type KeySetContext } from './seed.js';
-import { sign } from './keyset.js';
-import { fromHex, type Hex, toHex, wipe } from './bytes.js';
+import { createSigner, type Signer } from './keyset';
+import { encodeSignature } from './signature';
+import { deriveKeySetSeeds, masterSeedFromMnemonic, type KeySetContext } from './seed';
+import { sign } from './keyset';
+import { fromHex, type Hex, toHex, wipe } from './bytes';
 
 export type WorkerRequest =
   | { id: number; type: 'unlock'; mnemonic: string }

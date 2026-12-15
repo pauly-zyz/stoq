@@ -12,3 +12,5 @@ contracts/cache/
 contracts/broadcast/
 # next
 .next/
+out/
+e2e/*.png

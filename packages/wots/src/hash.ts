@@ -8,8 +8,8 @@
  */
 import { keccak_256, keccakP } from '@noble/hashes/sha3.js';
 import { isLE } from '@noble/hashes/utils.js';
-import { LEN, N, TweakType } from './params.js';
-import { writeU32 } from './bytes.js';
+import { LEN, N, TweakType } from './params';
+import { writeU32 } from './bytes';
 
 const RATE = 136; // keccak-256 rate in bytes
 

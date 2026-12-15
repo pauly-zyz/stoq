@@ -1,7 +1,7 @@
 /** Packed signature encoding, SPEC.md §9. */
-import { LEN, N, SIG_BYTES, TREE_HEIGHT } from './params.js';
-import { assertLeafIndex } from './wots.js';
-import { type BytesLike, toBytes, writeU32 } from './bytes.js';
+import { LEN, N, SIG_BYTES, TREE_HEIGHT } from './params';
+import { assertLeafIndex } from './wots';
+import { type BytesLike, toBytes, writeU32 } from './bytes';
 
 export interface Signature {
   leafIndex: number;

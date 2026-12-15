@@ -1,0 +1,8 @@
+packages:
+  - "packages/*"
+  - "web"
+  - "relayer"
+  - "indexer"
+
+onlyBuiltDependencies:
+  - esbuild

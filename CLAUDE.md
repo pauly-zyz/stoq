@@ -125,6 +125,7 @@ Monorepo pnpm:
 - Cek independen fixture vs SPEC (Python, implementasi terpisah): `python3 packages/wots/scripts/check_fixture.py`
 
 ## Keputusan desain tahap 1 (lihat SPEC.md untuk detail byte)
+Status: **DISETUJUI pemilik proyek (2026-12-15)**. SPEC.md v1 kini terkunci; perubahan byte apa pun butuh izin baru.
 - Kunci publik set = (root, pubSeed); vault menyimpan keduanya. Rotasi mengganti keduanya.
 - Kunci diturunkan dari seed per (chainId, vaultIndex, setIndex) agar satu kunci WOTS tidak pernah dipakai di dua vault/chain.
 - `payload` di pesan = bytes32 hash dari parameter aksi (lihat SPEC §7).

@@ -1,6 +1,6 @@
 # STOQ cryptographic specification — v1
 
-Status: **frozen reference** for all stages. Any change to a byte in this
+Status: **frozen reference** for all stages. Approved by the project owner on 2026-12-15. Any change to a byte in this
 document changes vault addresses, roots or signatures and can lock funds.
 Changes require explicit approval and a new version tag (`STOQ/v2/...`).
 

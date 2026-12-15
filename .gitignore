@@ -16,3 +16,4 @@ out/
 e2e/*.png
 *.sqlite
 *.sqlite-*
+.vercel/

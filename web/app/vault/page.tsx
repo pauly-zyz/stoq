@@ -309,7 +309,7 @@ function WithdrawCard({ vault, state, busy, onRun }: {
     if (asset === 'OTHER' && isAddress(tokenAddr)) tokenInfo(getAddress(tokenAddr), vault).then(setTokenMeta).catch(() => setTokenMeta(null));
   }, [asset, tokenAddr, vault]);
   useEffect(() => {
-    if (via === 'relayer' && config.relayerUrl) fetch(`${config.relayerUrl}/info`).then((r) => r.json()).then(setRelayerInfo).catch(() => setRelayerInfo(null));
+    if (via === 'relayer' && config.relayerUrl) fetch(`${config.relayerUrl}/info`).then((r) => (r.ok ? r.json() : null)).then((j) => setRelayerInfo(j && j.minFees ? j : null)).catch(() => setRelayerInfo(null));
   }, [via]);
 
   const token: Address | null = asset === 'ETH' ? ZERO : asset === 'USDG' ? config.usdg : isAddress(tokenAddr) ? getAddress(tokenAddr) : null;
@@ -349,6 +349,7 @@ function WithdrawCard({ vault, state, busy, onRun }: {
             <label className="flex items-center gap-2"><input type="radio" checked={via === 'relayer'} onChange={() => setVia('relayer')} /> Gasless via relayer</label>
           </div>
         )}
+        {via === 'relayer' && !relayerInfo && <p className="text-xs text-warn">The relayer is not available right now. Pay gas with your wallet instead.</p>}
         {via === 'relayer' && relayerInfo && token && (
           <p className="text-xs text-ink-400">Relayer fee (signed by you, cannot be changed by the relayer): {fmt(relayerFee, decimals)} · relayer {relayerInfo.relayer}</p>
         )}

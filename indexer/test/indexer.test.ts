@@ -10,6 +10,8 @@ import { buildWithdrawMessage, createSigner, deriveKeySetSeeds, masterSeedFromMn
 import { openDb, type Db } from '../src/db.js';
 import { syncOnce } from '../src/sync.js';
 import { createApi } from '../src/api.js';
+import { createChainIndexHandler } from '../src/serverless.js';
+import { createServer } from 'node:http';
 
 const PORT = 18546;
 const chain = devChain(PORT);
@@ -90,5 +92,27 @@ describe('indexer (anvil)', () => {
   it('rejects bad paths', async () => {
     expect((await fetch(`${url}/vaults/0x1234/events`)).status).toBe(404);
     expect((await fetch(`${url}/stats`, { method: 'POST' })).status).toBe(405);
+  });
+
+  it('serverless (stateless) API gives the same stats and events, with chunked getLogs', async () => {
+    const h = createChainIndexHandler({ client: pub as never, factory: stack.factory, startBlock: 0n, tvlTokens: [stack.usdg], basePath: '/api/indexer', chunk: 3n });
+    const srv = createServer((req, res) => void h(req, res));
+    await new Promise<void>((r) => srv.listen(0, r));
+    const u = `http://127.0.0.1:${(srv.address() as AddressInfo).port}/api/indexer`;
+    try {
+      const r = await fetch(`${u}/stats`);
+      expect(r.headers.get('cache-control')).toContain('s-maxage=60');
+      const stats = (await r.json()) as { vaults: number; withdrawals: number; tvl: Record<string, string> };
+      expect(stats.vaults).toBe(1);
+      expect(stats.withdrawals).toBe(1);
+      expect(stats.tvl.ETH).toBe(parseEther('2').toString());
+      expect(stats.tvl[stack.usdg]).toBe('0');
+      const events = (await (await fetch(`${u}/vaults/${vault}/events/`)).json()) as { kind: string }[];
+      expect(events.map((e) => e.kind)).toEqual(['Withdrawn', 'Received', 'Initialized']);
+      expect((await fetch(`${u}/vaults/0x000000000000000000000000000000000000dEaD/events`)).status).toBe(404);
+      expect((await fetch(`${u}/stats`, { method: 'POST' })).status).toBe(405);
+    } finally {
+      srv.close();
+    }
   });
 });

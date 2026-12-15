@@ -346,8 +346,7 @@ contract StoqVault is ReentrancyGuardTransient {
             if (address(this).balance < amount + relayerFee) revert InsufficientBalance();
             if (fee != 0) {
                 // Fee push is best-effort with a gas cap; a misbehaving recipient cannot block users.
-                (bool okFee,) = recipient.call{value: fee, gas: FEE_PUSH_GAS}("");
-                if (!okFee) {
+                if (!_callNoReturn(recipient, fee, FEE_PUSH_GAS)) {
                     emit FeeSkipped(token, fee);
                     fee = 0;
                 }
@@ -367,7 +366,13 @@ contract StoqVault is ReentrancyGuardTransient {
     }
 
     function _sendEth(address to, uint256 value) internal {
-        (bool ok,) = to.call{value: value}("");
-        if (!ok) revert EthTransferFailed();
+        if (!_callNoReturn(to, value, gasleft())) revert EthTransferFailed();
+    }
+
+    /// @dev ETH transfer that never copies returndata (no return-bomb).
+    function _callNoReturn(address to, uint256 value, uint256 gasLimit) internal returns (bool ok) {
+        assembly ("memory-safe") {
+            ok := call(gasLimit, to, value, 0, 0, 0, 0)
+        }
     }
 }

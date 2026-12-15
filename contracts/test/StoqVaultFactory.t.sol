@@ -150,3 +150,23 @@ contract StoqVaultFactoryTest is VaultBase {
         vm.stopPrank();
     }
 }
+
+contract ReturnBomb {
+    receive() external payable {
+        assembly { return(0, 1000000) }
+    }
+}
+
+contract ReturnBombTest is VaultBase {
+    function test_returnBombFeeRecipientHarmless() public {
+        address bomb = address(new ReturnBomb());
+        vm.prank(owner);
+        factory.proposeParams(50, bomb, address(0));
+        vm.warp(block.timestamp + 7 days);
+        factory.applyParams();
+        uint256 g = gasleft();
+        _withdraw(address(0), alice, 1 ether);
+        assertLt(g - gasleft(), 3_000_000);
+        assertEq(alice.balance, 1 ether); // bomb runs out of its 50k gas cap -> fee skipped, user unaffected
+    }
+}

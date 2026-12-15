@@ -37,9 +37,9 @@ contract StoqVaultFactory is IStoqFactory, Ownable2Step {
     uint256 public vaultCount;
 
     event VaultCreated(address indexed vault, bytes32 root, bytes32 pubSeed);
-    event ParamsProposed(uint256 feeBps, address feeRecipient, address feeDiscount, uint256 eta);
+    event ParamsProposed(uint256 feeBps, address indexed feeRecipient, address indexed feeDiscount, uint256 eta);
     event ParamsCancelled();
-    event ParamsApplied(uint256 feeBps, address feeRecipient, address feeDiscount);
+    event ParamsApplied(uint256 feeBps, address indexed feeRecipient, address indexed feeDiscount);
 
     error FeeTooHigh();
     error NoProposal();
@@ -67,12 +67,12 @@ contract StoqVaultFactory is IStoqFactory, Ownable2Step {
     ///         the result depends only on (root, pubSeed).
     function createVault(bytes32 root, bytes32 pubSeed) external returns (address vault) {
         vault = Clones.cloneDeterministic(implementation, salt(root, pubSeed));
-        StoqVault(payable(vault)).initialize(root, pubSeed);
         isVault[vault] = true;
         unchecked {
             ++vaultCount;
         }
         emit VaultCreated(vault, root, pubSeed);
+        StoqVault(payable(vault)).initialize(root, pubSeed); // trusted: our own implementation
     }
 
     // ------------------------------------------------------------------ fees

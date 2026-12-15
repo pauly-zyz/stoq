@@ -19,7 +19,7 @@
 - [x] Tahap 9 — Relayer
 - [x] Tahap 10 — Indexer + transparansi
 - [x] Tahap 11 — Token $STOQ: kontrak selesai; peluncuran MENUNGGU IZIN (tanpa skrip DEX)
-- [x] Tahap 12 — Persiapan mainnet (TANPA deploy): audit eksternal & mainnet MENUNGGU IZIN
+- [~] Tahap 12 — Persiapan mainnet selesai; deploy mainnet DIIZINKAN owner (2026-12-15, tanpa audit eksternal), menunggu data jaringan, Safe, dan kunci deployer
 
 ---
 
@@ -111,6 +111,7 @@ Monorepo pnpm:
 - Tidak boleh ada fungsi admin yang bisa menarik dana pengguna. Ini janji inti produk.
 - Rahasia hanya lewat .env (di .gitignore). Jangan pernah mencatat seed ke log/console.
 - Wajib BERHENTI dan minta izin sebelum: deploy apa pun (termasuk testnet), coding tahap 8, peluncuran token, dan mainnet. Mainnet hanya setelah audit eksternal.
+  - **OVERRIDE OWNER (2026-12-15):** owner proyek secara tegas memerintahkan deploy mainnet SEKARANG, tanpa menunggu audit eksternal dan tanpa testnet terlebih dahulu. Risiko sudah disampaikan ke owner (kode belum diaudit, vault tanpa admin sehingga bug tidak bisa ditambal, dukungan EIP-1153 di Robinhood Chain belum diverifikasi). Data jaringan, alamat, dan kunci tetap harus berasal dari owner; jangan menebak.
 - Klaim jujur: "Aset di brankasmu tetap aman meski kunci wallet biasamu dibobol." Jangan klaim Robinhood Chain atau token di dalamnya anti-kuantum. Chain dan kontrak token pihak lain tetap memakai ECDSA, dan klaim berlebihan merusak kepercayaan.
 - Kalau ragu soal jaringan, alamat, atau desain, tanya saya. Jangan menebak.
 

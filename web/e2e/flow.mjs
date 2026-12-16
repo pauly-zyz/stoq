@@ -104,6 +104,7 @@ try {
   await page.getByRole('button', { name: 'Deploy vault' }).waitFor({ timeout: 60000 });
   console.log('keygen in worker: ok');
   await page.getByRole('button', { name: 'Connect gas wallet' }).click();
+  await page.getByRole('button', { name: 'Browser wallet' }).click();
   await page.getByRole('button', { name: /0x3C44/ }).waitFor();
   await page.getByRole('button', { name: 'Deploy vault' }).click();
   await page.getByRole('link', { name: 'Open dashboard' }).waitFor({ timeout: 30000 });

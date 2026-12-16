@@ -80,4 +80,13 @@ h1{{font-family:"Inter Display",Inter;font-weight:800;font-size:118px;letter-spa
   <div class="sub">WOTS+ hash-based signatures · no admin keys</div></div></div>
 <div class="bar"></div></body></html>'''
 open(f"{D}/banner.html", "w").write(banner)
-print("written logo.svg, banner.html")
+# ---------- X / Twitter header (1500x500) ----------
+# The profile photo covers the bottom-left corner and mobile crops top and bottom,
+# so the text sits centre-right inside the middle ~360px, and the tree stays on the right.
+x_banner = banner.replace('<div class="left"><img src="stoq-logo-1000.png" alt="">', '<div class="left" style="left:470px">')
+x_banner = x_banner.replace('<div class="sub">WOTS+ hash-based signatures · no admin keys</div>',
+    '<div class="sub">WOTS+ hash-based signatures · no admin keys</div><div class="url">stoq-alpha.vercel.app</div>')
+x_banner = x_banner.replace('</style>', '.url{margin-top:18px;font:600 20px "JetBrains Mono";color:%s}</style>' % MAIN)
+x_banner = x_banner.replace('font-size:118px', 'font-size:104px')
+open(f"{D}/banner-x.html", "w").write(x_banner)
+print("written logo.svg, banner.html, banner-x.html")

@@ -158,3 +158,5 @@ Status: **DISETUJUI pemilik proyek (2026-12-15)**. SPEC.md v1 kini terkunci; per
 - Verifikasi Blockscout belum selesai: API diblokir Cloudflare, jadi harus manual (lihat docs/MAINNET_DEPLOYMENT.md).
 - Node fetch di sandbox: jalankan dengan `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt`.
 - Smoke test: `indexer/scripts/smoke-mainnet.ts`. JANGAN pipe output-nya ke `head` (proses terputus dan dana tes terkunci; 0.0001 ETH sudah terkunci karena ini).
+- Website live: https://stoq-alpha.vercel.app (project Vercel `stoq`, tim "pauly-zyz's projects", production branch `claude/great-wright-fwzwui`). Env Vercel: RELAYER_PRIVATE_KEY, CRON_SECRET (sensitive).
+- Batas eth_getLogs RPC mainnet: 1 alamat ≈10M blok, daftar alamat 100k blok, tanpa alamat 30k blok. Query log di indexer harus per alamat.

@@ -10,14 +10,51 @@
   --color-ink-400: #7b8aa3;
   --color-ink-300: #a4b1c6;
   --color-ink-100: #e6ecf5;
-  --color-accent: #4fd1c5;
-  --color-accent-strong: #2fb5a9;
-  --color-warn: #f2b84b;
+  --color-accent: #f5b841;
+  --color-accent-strong: #e2a02a;
+  --color-accent-soft: #ffe3a3;
+  --color-warn: #fb8c3c;
+  --color-ok: #3ecf8e;
   --color-danger: #f0626b;
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
 
-html { color-scheme: dark; }
+html { color-scheme: dark; overflow-x: clip; }
+body { overflow-x: clip; }
 body { @apply bg-ink-950 text-ink-100 antialiased; }
 ::selection { background: color-mix(in srgb, var(--color-accent) 35%, transparent); }
+
+body {
+  background-image:
+    radial-gradient(1200px 600px at 15% -10%, rgba(245, 184, 65, 0.10), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(201, 130, 26, 0.06), transparent 60%);
+  background-attachment: fixed;
+}
+
+/* gold gradient text */
+.text-gold {
+  background: linear-gradient(100deg, #ffe3a3 0%, #f5b841 45%, #c9821a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* faint grid used behind the hero */
+.bg-grid {
+  background-image: linear-gradient(rgba(123, 138, 163, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(123, 138, 163, 0.07) 1px, transparent 1px);
+  background-size: 40px 40px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000 30%, transparent 75%);
+  mask-image: radial-gradient(ellipse at 50% 40%, #000 30%, transparent 75%);
+}
+
+/* signal travelling along the Merkle path */
+@keyframes stoq-dash { to { stroke-dashoffset: -240; } }
+.merkle-flow { stroke-dasharray: 12 228; animation: stoq-dash 2.8s linear infinite; }
+@keyframes stoq-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+.merkle-pulse { animation: stoq-pulse 2.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .merkle-flow, .merkle-pulse { animation: none; } }
+
+.card-glow { transition: border-color .2s, transform .2s, box-shadow .2s; }
+.card-glow:hover { border-color: rgba(245, 184, 65, 0.45); transform: translateY(-2px); box-shadow: 0 10px 40px -20px rgba(245, 184, 65, 0.45); }

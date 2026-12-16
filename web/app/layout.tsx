@@ -9,6 +9,9 @@ export const metadata: Metadata = {
   title: 'Stoq — post-quantum vault',
   description: 'A vault for ETH and USDG on Robinhood Chain, authorized only by hash-based (WOTS+) signatures.',
   referrer: 'no-referrer',
+  metadataBase: new URL('https://stoq-alpha.vercel.app'),
+  openGraph: { title: 'Stoq — post-quantum vault', description: 'A vault for ETH and USDG on Robinhood Chain, authorized only by hash-based (WOTS+) signatures.', images: [{ url: '/og.png', width: 1500, height: 500 }] },
+  twitter: { card: 'summary_large_image', images: ['/og.png'] },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

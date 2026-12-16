@@ -42,7 +42,7 @@ export function Notice({ tone = 'info', title, children }: { tone?: 'info' | 'wa
     info: 'border-ink-600 bg-ink-850 text-ink-100',
     warn: 'border-warn/50 bg-warn/10 text-ink-100',
     danger: 'border-danger/60 bg-danger/10 text-ink-100',
-    ok: 'border-accent/50 bg-accent/10 text-ink-100',
+    ok: 'border-ok/50 bg-ok/10 text-ink-100',
   }[tone];
   return (
     <div role={tone === 'danger' || tone === 'warn' ? 'alert' : undefined} className={`rounded-lg border px-4 py-3 text-sm ${t}`}>

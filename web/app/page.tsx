@@ -1,68 +1,131 @@
 import Link from 'next/link';
+import { LiveStats } from '@/components/LiveStats';
+import { MerkleArt } from '@/components/MerkleArt';
+import { config } from '@/lib/config';
+
+const icon = {
+  seed: <path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v10H5z M12 14v3" />,
+  keys: <path d="M4 6h4v4H4zM10 6h4v4h-4zM16 6h4v4h-4zM4 14h4v4H4zM10 14h4v4h-4zM16 14h4v4h-4z" />,
+  sign: <path d="M4 17l5-5 3 3 8-8M14 7h6v6" />,
+  shield: <path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z M9 12l2 2 4-4" />,
+  replay: <path d="M4 4v6h6M20 20v-6h-6M5 15a8 8 0 0 0 14 1M19 9A8 8 0 0 0 5 8" />,
+  lock: <path d="M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3" />,
+};
+
+function Icon({ d }: { d: React.ReactNode }) {
+  return (
+    <span className="grid h-10 w-10 place-items-center rounded-xl border border-accent/30 bg-accent/10 text-accent">
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        {d}
+      </svg>
+    </span>
+  );
+}
 
 const steps = [
-  { n: '01', t: 'A separate post-quantum seed', d: 'You create a new 24-word recovery phrase in your browser. It is not your wallet seed and never leaves your device.' },
-  { n: '02', t: '1,024 one-time keys', d: 'Your browser derives 1,024 hash-based (WOTS+) keys and commits to them with a single Merkle root. Only that root goes on-chain.' },
-  { n: '03', t: 'Every withdrawal is signed', d: 'The vault releases funds only for a valid WOTS+ signature. Who sends the transaction — your wallet or a relayer — does not matter.' },
+  { n: '01', i: icon.seed, t: 'A separate post-quantum seed', d: 'You create a new 24-word recovery phrase in your browser. It is not your wallet seed and never leaves your device.' },
+  { n: '02', i: icon.keys, t: '1,024 one-time keys', d: 'Your browser derives 1,024 hash-based (WOTS+) keys and commits to them with a single Merkle root. Only that root goes on-chain.' },
+  { n: '03', i: icon.sign, t: 'Every withdrawal is signed', d: 'The vault releases funds only for a valid WOTS+ signature. Who sends the transaction — your wallet or a relayer — does not matter.' },
+];
+
+const protects = [
+  { i: icon.shield, t: 'Wallet key stolen?', d: 'Funds inside your vault stay put. Your regular (ECDSA) wallet only pays gas; it cannot authorize anything.' },
+  { i: icon.replay, t: 'No replays', d: 'Each signature is bound to one action, one vault, one chain and one nonce, and each key is burned after one use.' },
+  { i: icon.lock, t: 'Not even the team', d: 'There is no admin function that can move your funds, and the vault contract cannot be upgraded.' },
 ];
 
 export default function Landing() {
   return (
-    <div className="space-y-20">
-      <section className="grid gap-10 pt-6 md:grid-cols-[1.3fr_1fr] md:items-center">
-        <div>
-          <p className="mb-4 font-mono text-xs uppercase tracking-[0.2em] text-accent">Post-quantum custody · Robinhood Chain</p>
-          <h1 className="text-4xl font-semibold leading-tight tracking-tight md:text-5xl">
-            Assets in your vault stay safe even if your regular wallet key is compromised.
-          </h1>
-          <p className="mt-5 max-w-xl text-base text-ink-300">
-            Stoq is a personal vault for ETH and USDG on Robinhood Chain. Moving funds out requires a hash-based one-time signature
-            (WOTS+), verified on-chain — a scheme that does not rely on the elliptic-curve math that quantum computers are expected to break.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/create/" className="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-ink-950 hover:bg-accent-strong">Create a vault</Link>
-            <Link href="/vault/" className="rounded-lg border border-ink-600 px-5 py-2.5 text-sm font-semibold hover:border-ink-400">Open my vault</Link>
-            <Link href="/docs/" className="px-2 py-2.5 text-sm text-ink-300 underline-offset-4 hover:text-ink-100 hover:underline">How it works</Link>
+    <div className="space-y-24">
+      <section className="relative">
+        <div aria-hidden className="bg-grid pointer-events-none absolute -inset-x-20 -top-16 bottom-0 -z-10" />
+        <div className="grid gap-12 pt-8 md:grid-cols-[1.15fr_1fr] md:items-center">
+          <div>
+            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.18em] text-accent">
+              <span className="h-1.5 w-1.5 rounded-full bg-ok" /> {config.preset.testnet ? `Testnet · ${config.chain.name}` : `Live on ${config.chain.name}`}
+            </p>
+            <h1 className="text-4xl font-bold leading-[1.08] tracking-tight md:text-6xl">
+              Assets in your vault stay <span className="text-gold">safe</span> even if your wallet key is compromised.
+            </h1>
+            <p className="mt-6 max-w-xl text-lg text-ink-300">
+              Stoq is a personal vault for ETH and USDG. Moving funds out takes a hash-based one-time signature (WOTS+), verified on-chain — a
+              scheme that does not rely on the elliptic-curve math quantum computers are expected to break.
+            </p>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <Link href="/create/" className="rounded-xl bg-accent px-6 py-3 text-sm font-semibold text-ink-950 shadow-[0_8px_30px_-8px_rgba(245,184,65,0.6)] transition hover:bg-accent-strong">
+                Create a vault
+              </Link>
+              <Link href="/vault/" className="rounded-xl border border-ink-600 bg-ink-900/60 px-6 py-3 text-sm font-semibold transition hover:border-accent/50">
+                Open my vault
+              </Link>
+              <Link href="/docs/" className="px-2 py-3 text-sm text-ink-300 underline-offset-4 hover:text-ink-100 hover:underline">How it works →</Link>
+            </div>
+          </div>
+          <div className="relative rounded-2xl border border-ink-700 bg-ink-900/70 p-5 shadow-[0_30px_80px_-40px_rgba(245,184,65,0.35)]">
+            <MerkleArt />
+            <div className="mt-2 rounded-xl border border-ink-700 bg-ink-950/80 p-4 font-mono text-[11px] leading-relaxed text-ink-300">
+              <div><span className="text-accent">leaf</span> = WOTS+.recover(signature, message)</div>
+              <div><span className="text-accent">require</span> merkle(leaf, path) == root</div>
+              <div><span className="text-accent">require</span> !used[leafIndex]</div>
+              <div className="mt-1 text-ink-400">// no owner · no admin · no upgrade</div>
+            </div>
           </div>
         </div>
-        <div className="rounded-xl border border-ink-700 bg-ink-900 p-6 font-mono text-xs leading-relaxed text-ink-300">
-          <div className="mb-3 text-ink-400">// what the vault checks on every withdrawal</div>
-          <div><span className="text-accent">message</span> = keccak256(WITHDRAW, chainId, vault, nonce, payload)</div>
-          <div><span className="text-accent">leaf</span> = WOTS+.recover(signature, message)</div>
-          <div><span className="text-accent">require</span> merkle(leaf, path) == root</div>
-          <div><span className="text-accent">require</span> !used[leafIndex]; used[leafIndex] = true</div>
-          <div className="mt-3 text-ink-400">// no owner · no admin · no upgrade</div>
+        <div className="mt-14">
+          <LiveStats />
         </div>
       </section>
 
-      <section className="grid gap-4 md:grid-cols-3">
-        {steps.map((s) => (
-          <div key={s.n} className="rounded-xl border border-ink-700 bg-ink-900/70 p-6">
-            <div className="font-mono text-xs text-accent">{s.n}</div>
-            <h3 className="mt-3 font-semibold">{s.t}</h3>
-            <p className="mt-2 text-sm text-ink-300">{s.d}</p>
-          </div>
-        ))}
+      <section>
+        <h2 className="text-center text-3xl font-bold tracking-tight">How it works</h2>
+        <p className="mx-auto mt-3 max-w-2xl text-center text-ink-300">Three steps, all in your browser. Nothing secret is ever sent to a server.</p>
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
+          {steps.map((s) => (
+            <div key={s.n} className="card-glow rounded-2xl border border-ink-700 bg-ink-900/70 p-6">
+              <div className="flex items-center justify-between">
+                <Icon d={s.i} />
+                <span className="font-mono text-xs text-ink-400">{s.n}</span>
+              </div>
+              <h3 className="mt-5 text-lg font-semibold">{s.t}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-ink-300">{s.d}</p>
+            </div>
+          ))}
+        </div>
       </section>
 
-      <section className="grid gap-6 md:grid-cols-2">
-        <div className="rounded-xl border border-accent/30 bg-accent/5 p-6">
-          <h3 className="font-semibold">What Stoq protects</h3>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-ink-300">
-            <li>Funds inside your vault if your regular (ECDSA) wallet key is stolen or broken.</li>
-            <li>Against replays: every signature is bound to one action, one vault, one chain and one nonce.</li>
-            <li>Against the team: there is no admin function that can move your funds, and the vault cannot be upgraded.</li>
-          </ul>
+      <section className="grid gap-6 md:grid-cols-[1.4fr_1fr]">
+        <div className="rounded-2xl border border-accent/25 bg-gradient-to-br from-accent/10 to-transparent p-7">
+          <h3 className="text-xl font-semibold">What Stoq protects</h3>
+          <div className="mt-6 space-y-5">
+            {protects.map((p) => (
+              <div key={p.t} className="flex gap-4">
+                <Icon d={p.i} />
+                <div>
+                  <div className="font-semibold">{p.t}</div>
+                  <p className="mt-1 text-sm text-ink-300">{p.d}</p>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="rounded-xl border border-ink-700 bg-ink-900/70 p-6">
-          <h3 className="font-semibold">What it does not protect</h3>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-ink-300">
+        <div className="rounded-2xl border border-ink-700 bg-ink-900/70 p-7">
+          <h3 className="text-xl font-semibold">What it does not protect</h3>
+          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm text-ink-300">
             <li>Robinhood Chain itself and the token contracts you hold still use ECDSA. Stoq does not make them quantum-resistant.</li>
             <li>Assets outside your vault, and your Stoq recovery phrase if it is stolen.</li>
             <li>Bugs: the contracts have not been externally audited yet.</li>
           </ul>
-          <Link href="/docs/#threat-model" className="mt-4 inline-block text-sm text-accent hover:underline">Read the full threat model →</Link>
+          <Link href="/docs/#threat-model" className="mt-5 inline-block text-sm text-accent hover:underline">Read the full threat model →</Link>
         </div>
+      </section>
+
+      <section className="relative overflow-hidden rounded-3xl border border-accent/30 bg-gradient-to-r from-accent/15 via-ink-900 to-ink-900 px-8 py-12 text-center md:px-16">
+        <img src="/logo.svg" alt="" aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full opacity-20" />
+        <h2 className="text-3xl font-bold tracking-tight">Open your vault in a few minutes</h2>
+        <p className="mx-auto mt-3 max-w-xl text-ink-300">Write down 24 words, let your browser build 1,024 one-time keys, and deploy. Deposits are free from any wallet or exchange.</p>
+        <Link href="/create/" className="mt-7 inline-block rounded-xl bg-accent px-7 py-3 text-sm font-semibold text-ink-950 transition hover:bg-accent-strong">
+          Create a vault
+        </Link>
       </section>
     </div>
   );

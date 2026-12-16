@@ -8,7 +8,7 @@ PALETTES = {
     "gold":   ("#ffe3a3", "#f5b841", "#c9821a", "245,184,65", "201,130,26", "#2a2114"),
     "violet": ("#d6c2ff", "#9b6bff", "#6236d9", "155,107,255", "98,54,217", "#1f1638"),
 }
-NAME = sys.argv[1] if len(sys.argv) > 1 else "teal"
+NAME = sys.argv[1] if len(sys.argv) > 1 else "gold"
 LIGHT, MAIN, DARK, MAIN_RGB, DARK_RGB, BGGLOW = PALETTES[NAME]
 D = os.path.dirname(os.path.abspath(__file__))
 

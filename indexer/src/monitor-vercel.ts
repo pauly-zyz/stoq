@@ -36,6 +36,18 @@ export default async function monitor(req: IncomingMessage, res: ServerResponse)
     return;
   }
   try {
+    if (new URL(req.url ?? '/', 'http://x').searchParams.get('test') === '1') {
+      // Manual check that ALERT_WEBHOOK works. Only with a configured secret, so it cannot be used to spam the webhook.
+      if (!secret) {
+        res.statusCode = 403;
+        res.end(JSON.stringify({ error: 'set CRON_SECRET to use test mode' }));
+        return;
+      }
+      await deliver(process.env.ALERT_WEBHOOK, [{ severity: 'info', kind: 'TestAlert', address: FACTORY, tx: null, block: null, detail: { note: 'Stoq monitoring is connected. This is a test message.' } }]);
+      res.statusCode = 200;
+      res.end(JSON.stringify({ test: true, webhook: Boolean(process.env.ALERT_WEBHOOK) }));
+      return;
+    }
     const now = BigInt(Math.floor(Date.now() / 1000));
     const end = now - (now % WINDOW); // aligned: [end-300, end)
     const w = await blockWindow(client as never, end - WINDOW, end, START_BLOCK);

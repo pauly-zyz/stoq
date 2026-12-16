@@ -92,6 +92,8 @@ export async function deliver(webhook: string | undefined, alerts: Alert[]): Pro
       console.log(text);
       continue;
     }
-    await fetch(webhook, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, alert: a }) });
+    // `content` for Discord, `text` for Slack and most other chat webhooks.
+    const r = await fetch(webhook, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ content: text.slice(0, 1900), text, alert: a }) });
+    if (!r.ok) console.error(`alert webhook rejected the message: HTTP ${r.status}`);
   }
 }

@@ -62,3 +62,9 @@ compiler v0.8.28+commit.7893614a, constructor args from `robinhood-mainnet.json`
   Tx `0x81e9121cdfab1c7009d66299adc69f41004ce9b3f3cb70c5c8cd3e9a18df432b`, 228,345 gas, sent by the relayer. Vault balance after: 0.
 - Replaying the same signature through the relayer was rejected (400) without spending gas.
 - A first attempt with amount = full balance was rejected by the relayer's simulation (`InsufficientBalance`): the vault pays `amount + relayerFee`. The withdraw form now checks this before signing.
+
+## Alert webhook
+- Set `ALERT_WEBHOOK` (type Sensitive) in the Vercel project to a Discord or Slack incoming-webhook URL, then redeploy.
+  Messages carry both `content` (Discord) and `text` (Slack).
+- Test it: `GET /api/monitor?test=1` with `Authorization: Bearer $CRON_SECRET` sends one "TestAlert" message.
+  Test mode is refused when `CRON_SECRET` is not set, so the public cannot spam the webhook.

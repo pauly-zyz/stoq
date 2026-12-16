@@ -55,3 +55,10 @@ compiler v0.8.28+commit.7893614a, constructor args from `robinhood-mainnet.json`
 - Relayer key and alert webhook in the Vercel environment (see above).
 - Indexer on Vercel does not scan reverted transactions (SPEC §12 burned leaves). This only matters
   for recovering a vault on a new device after a failed transaction.
+
+## Relayer smoke test (2026-12-16)
+- Relayer `0x4fac40E06F4F2480a5DAd0675c39bE0F9288C5BF`, funded with 0.002 ETH, running as the Vercel function `/api/relayer`.
+- Test vault `0x9E159Fb88933B112CD9659c312C2E4e49f09dF17`: deposited 0.0001 ETH, withdrew 0.00008 ETH + 0.00002 ETH relayer fee through `https://stoq-alpha.vercel.app/api/relayer/relay/withdraw`.
+  Tx `0x81e9121cdfab1c7009d66299adc69f41004ce9b3f3cb70c5c8cd3e9a18df432b`, 228,345 gas, sent by the relayer. Vault balance after: 0.
+- Replaying the same signature through the relayer was rejected (400) without spending gas.
+- A first attempt with amount = full balance was rejected by the relayer's simulation (`InsufficientBalance`): the vault pays `amount + relayerFee`. The withdraw form now checks this before signing.

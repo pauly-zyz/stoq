@@ -338,9 +338,14 @@ function WithdrawCard({ vault, state, busy, onRun }: {
   } catch {
     parsed = null;
   }
-  const relayerFee = via === 'relayer' && relayerInfo && token ? BigInt(relayerInfo.minFees[token.toLowerCase()] ?? '0') : 0n;
+  const relayerSupports = !!(relayerInfo && token && relayerInfo.minFees[token.toLowerCase()] !== undefined);
+  const relayerFee = via === 'relayer' && relayerSupports ? BigInt(relayerInfo!.minFees[token!.toLowerCase()]!) : 0n;
   const relayerAddr = via === 'relayer' && relayerInfo ? relayerInfo.relayer : ZERO;
-  const ready = token && isAddress(to) && parsed && parsed > 0n && (via === 'wallet' || relayerInfo);
+  // The vault pays amount + relayerFee. Check before signing: a signature that is never mined still burns a one-time key.
+  const available: bigint | null = asset === 'ETH' ? state.eth : asset === 'USDG' ? state.usdg : tokenMeta?.balance ?? null;
+  const overBalance = parsed !== null && available !== null && parsed + relayerFee > available;
+  const maxAmount = available !== null && available > relayerFee ? available - relayerFee : 0n;
+  const ready = token && isAddress(to) && parsed && parsed > 0n && !overBalance && (via === 'wallet' || relayerSupports);
 
   async function submit(w: import('@/lib/signer').WotsWorker, c: KeySetContext) {
     const queued = await publicClient.readContract({ address: vault, abi: stoqVaultAbi, functionName: 'requiresQueue', args: [token!, parsed!, relayerFee] });
@@ -360,7 +365,11 @@ function WithdrawCard({ vault, state, busy, onRun }: {
           <Input label="Token address" value={tokenAddr} onChange={(e) => setTokenAddr(e.target.value.trim())} hint={tokenMeta ? `${tokenMeta.symbol} · balance ${fmt(tokenMeta.balance, tokenMeta.decimals)}` : undefined} />
         )}
         <Input label="Recipient" placeholder="0x…" value={to} onChange={(e) => setTo(e.target.value.trim())} hint={to && !isAddress(to) ? 'Not a valid address (check for typos; mixed-case addresses must match their EIP-55 checksum).' : undefined} />
-        <Input label="Amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} hint={asset === 'ETH' ? `Available ${fmt(state.eth)} ETH` : undefined} />
+        <Input label="Amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} hint={available !== null ? `Available ${fmt(available, decimals)}${via === 'relayer' && relayerFee > 0n ? ' (relayer fee is paid on top of the amount)' : ''}` : undefined} />
+        {available !== null && maxAmount > 0n && (
+          <button type="button" className="text-xs text-accent underline" onClick={() => setAmount(formatUnits(maxAmount, decimals))}>Use max ({fmt(maxAmount, decimals)})</button>
+        )}
+        {overBalance && <p className="text-xs text-warn">Amount{relayerFee > 0n ? ' plus relayer fee' : ''} is more than the vault holds. Nothing has been signed.</p>}
         {config.relayerUrl && (
           <div className="flex gap-4 text-sm">
             <label className="flex items-center gap-2"><input type="radio" checked={via === 'wallet'} onChange={() => setVia('wallet')} /> Pay gas with my wallet</label>
@@ -368,7 +377,8 @@ function WithdrawCard({ vault, state, busy, onRun }: {
           </div>
         )}
         {via === 'relayer' && !relayerInfo && <p className="text-xs text-warn">The relayer is not available right now. Pay gas with your wallet instead.</p>}
-        {via === 'relayer' && relayerInfo && token && (
+        {via === 'relayer' && relayerInfo && token && !relayerSupports && <p className="text-xs text-warn">The relayer does not accept this token. Pay gas with your wallet instead.</p>}
+        {via === 'relayer' && relayerSupports && (
           <p className="text-xs text-ink-400">Relayer fee (signed by you, cannot be changed by the relayer): {fmt(relayerFee, decimals)} · relayer {relayerInfo.relayer}</p>
         )}
         <p className="text-xs text-ink-400">Protocol fee, if enabled, is at most 0.5% and is deducted from the amount. Your gas wallet cannot authorize this — only your one-time key can.</p>

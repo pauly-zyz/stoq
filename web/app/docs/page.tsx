@@ -5,6 +5,10 @@ function H({ id, children }: { id: string; children: React.ReactNode }) {
 }
 
 const faq: [string, string][] = [
+  [
+    'Can I store tokenized stocks?',
+    'Not yet. Robinhood stock tokens may only move between approved addresses, and their issuer may be able to pause or freeze them. Until Robinhood publishes its on-chain transfer rules, Stoq supports ETH and USDG only. The vault can technically receive any token, but a token that blocks transfers could get stuck, so do not deposit stock tokens.',
+  ],
   ['Is Robinhood Chain quantum-resistant now?', 'No. Robinhood Chain and the token contracts on it still use ECDSA signatures. Stoq only changes who can move funds out of your vault: a hash-based one-time signature instead of an ordinary wallet key.'],
   ['What happens if my regular wallet is hacked?', 'Funds inside your vault stay put. The wallet only pays gas; the vault ignores who sends the transaction and checks your WOTS+ signature instead.'],
   ['What happens if I lose my 24-word Stoq phrase?', 'Nobody can recover it — not us, not Robinhood. Funds in the vault become inaccessible. Write it on paper and keep it somewhere safe.'],
@@ -20,7 +24,7 @@ export default function Docs() {
     <article className="mx-auto max-w-3xl space-y-4 text-[15px] leading-relaxed text-ink-300 [&_strong]:text-ink-100">
       <h1 className="text-3xl font-semibold tracking-tight text-ink-100">How Stoq works</h1>
       <p>
-        Stoq gives you a personal vault — a small smart contract that only you control. You put ETH, USDG or tokenized stocks in it. To take anything out, you
+        Stoq gives you a personal vault — a small smart contract that only you control. You put ETH or USDG in it. To take anything out, you
         need a signature made with a <strong>post-quantum one-time key</strong> derived from a 24-word phrase that never leaves your browser.
       </p>
 
@@ -52,7 +56,7 @@ export default function Docs() {
           <h3 className="mb-2 font-semibold text-ink-100">Not protected</h3>
           <ul className="list-disc space-y-1 pl-5 text-sm">
             <li>Robinhood Chain itself, its sequencer and bridges — they use ECDSA.</li>
-            <li>The token contracts (USDG, stock tokens): their issuers can pause, freeze or upgrade them according to their own rules.</li>
+            <li>The token contracts (USDG and any other token you deposit): their issuers can pause, freeze or upgrade them according to their own rules.</li>
             <li>Theft of your Stoq phrase, malware on your device, or a malicious browser extension.</li>
             <li>Smart-contract bugs. The code has not been externally audited yet, and vaults cannot be upgraded or paused: a bug cannot be patched by anyone.</li>
             <li>Assets that are not in your vault.</li>

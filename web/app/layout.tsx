@@ -7,7 +7,7 @@ import { config, deployed } from '@/lib/config';
 
 export const metadata: Metadata = {
   title: 'Stoq — post-quantum vault',
-  description: 'A vault for ETH, USDG and tokenized stocks on Robinhood Chain, authorized only by hash-based (WOTS+) signatures.',
+  description: 'A vault for ETH and USDG on Robinhood Chain, authorized only by hash-based (WOTS+) signatures.',
   referrer: 'no-referrer',
 };
 

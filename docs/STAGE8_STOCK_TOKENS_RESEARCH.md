@@ -1,7 +1,9 @@
 # Stage 8: tokenized stocks, research report (NO CODE YET)
 
-Status: **waiting for the project owner's decision.** Per CLAUDE.md, no stage 8 code may be written
-until this report has been reviewed and permission has been given.
+Status: **decided 2026-12-16: option A (deferred).** The owner asked for the most effective and efficient path.
+Stoq ships with ETH and USDG only; stock-token wording was removed from the website and README, and the
+docs FAQ tells users not to deposit stock tokens. Revisit when Robinhood publishes on-chain transfer rules
+and official token addresses.
 
 Research date: 2026-12-15. All facts below come from public secondary sources (linked). I could not
 read Robinhood's own token contracts or legal terms from this environment, so every point marked

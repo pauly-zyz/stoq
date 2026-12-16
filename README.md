@@ -10,8 +10,10 @@ the transaction (your normal wallet, or a relayer) has no authority at all.
 > **The honest claim:** assets in your vault stay safe even if your regular wallet key is compromised.
 >
 > **What we do NOT claim:** Robinhood Chain itself, its bridge, its sequencer and the token contracts
-> deployed on it (USDG, stock tokens) still use ECDSA keys and admin roles. Stoq does not make them
+> deployed on it (USDG and others) still use ECDSA keys and admin roles. Stoq does not make them
 > quantum-safe. A token issuer that can freeze or pause its token can still do that inside a vault.
+
+Supported assets: **ETH and USDG.** Tokenized stocks are deferred (see `docs/STAGE8_STOCK_TOKENS_RESEARCH.md`).
 
 Status: **live on Robinhood Chain mainnet (chain 4663), NOT externally audited.** Addresses and checks: `docs/MAINNET_DEPLOYMENT.md`. Use small amounts only.
 

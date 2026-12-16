@@ -213,7 +213,7 @@ function DepositCard({ vault, state, onDone }: { vault: Address; state: VaultSta
   }
   return (
     <Card title="Deposit">
-      <p className="mb-3 text-sm text-ink-300">Anyone can deposit. You can also send ETH or tokens to the vault address from any wallet or exchange.</p>
+      <p className="mb-3 text-sm text-ink-300">Anyone can deposit. You can also send ETH or USDG to the vault address from any wallet or exchange. Do not send tokenized stocks or other tokens that restrict transfers — they could get stuck.</p>
       <div className="flex gap-2">
         <select value={asset} onChange={(e) => setAsset(e.target.value as 'ETH' | 'USDG')} className="rounded-lg border border-ink-600 bg-ink-950 px-3 text-sm">
           <option>ETH</option>

@@ -16,7 +16,7 @@ export default function Landing() {
             Assets in your vault stay safe even if your regular wallet key is compromised.
           </h1>
           <p className="mt-5 max-w-xl text-base text-ink-300">
-            Stoq is a personal vault for ETH, USDG and tokenized stocks. Moving funds out requires a hash-based one-time signature
+            Stoq is a personal vault for ETH and USDG on Robinhood Chain. Moving funds out requires a hash-based one-time signature
             (WOTS+), verified on-chain — a scheme that does not rely on the elliptic-curve math that quantum computers are expected to break.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">

@@ -12,33 +12,18 @@ NAME = sys.argv[1] if len(sys.argv) > 1 else "gold"
 LIGHT, MAIN, DARK, MAIN_RGB, DARK_RGB, BGGLOW = PALETTES[NAME]
 D = os.path.dirname(os.path.abspath(__file__))
 
-# ---------- logo (1000x1000, circle-safe) ----------
-S_PATH = "M 595 352 A 100 100 0 1 0 500 500 A 100 100 0 1 1 405 648"
-ticks = []
-for i in range(64):
-    a = 2 * math.pi * i / 64
-    major = i % 8 == 0
-    r1, r2 = (372, 410) if major else (380, 398)
-    x1, y1 = 500 + r1 * math.sin(a), 500 - r1 * math.cos(a)
-    x2, y2 = 500 + r2 * math.sin(a), 500 - r2 * math.cos(a)
-    ticks.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke-width="{10 if major else 5}" stroke-opacity="{0.95 if major else 0.4}"/>')
-glow = "".join(f'<path d="{S_PATH}" fill="none" stroke="{MAIN}" stroke-opacity="{op}" stroke-width="{w}" stroke-linecap="round"/>'
-               for w, op in [(150, 0.04), (124, 0.06), (100, 0.09), (82, 0.14)])
+# ---------- logo (1000x1000): flat gold coin with a stacked-block "S" ----------
+# Three bars joined by two short offset connectors: reads as an S and as a stack of blocks.
+def stacked_s(fill, r=16, t=104, g=24, x0=290, x1=710, ys=(248, 448, 648)):
+    y0, y1, y2 = ys
+    parts = [(x0, y0, x1 - x0, t), (x0, y1, x1 - x0, t), (x0, y2, x1 - x0, t),
+             (x0, y0 + t + g, t, y1 - (y0 + t) - 2 * g), (x1 - t, y1 + t + g, t, y2 - (y1 + t) - 2 * g)]
+    return "".join(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}"/>' for x, y, w, h in parts)
+
 logo = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="{BGGLOW}"/><stop offset="0.55" stop-color="#0b1018"/><stop offset="1" stop-color="#05080c"/></radialGradient>
-    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{LIGHT}"/><stop offset="0.5" stop-color="{MAIN}"/><stop offset="1" stop-color="{DARK}"/></linearGradient>
-    <linearGradient id="ring" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{MAIN}" stop-opacity="0.9"/><stop offset="1" stop-color="{MAIN}" stop-opacity="0.25"/></linearGradient>
-  </defs>
-  <rect width="1000" height="1000" fill="url(#bg)"/>
-  <g stroke="{MAIN}" stroke-linecap="round">{"".join(ticks)}</g>
-  <circle cx="500" cy="500" r="345" fill="none" stroke="url(#ring)" stroke-width="10"/>
-  <circle cx="500" cy="500" r="300" fill="#0a111a" stroke="#1e2938" stroke-width="4"/>
-  {glow}
-  <path d="{S_PATH}" fill="none" stroke="url(#teal)" stroke-width="64" stroke-linecap="round"/>
-  <circle cx="595" cy="352" r="30" fill="#0a111a" stroke="{LIGHT}" stroke-width="12"/>
-  <circle cx="405" cy="648" r="30" fill="#0a111a" stroke="{DARK}" stroke-width="12"/>
-  <circle cx="500" cy="500" r="13" fill="#e6ecf5"/>
+  <rect width="1000" height="1000" fill="#0b0d10"/>
+  <circle cx="500" cy="500" r="440" fill="{MAIN}"/>
+  {stacked_s("#0b0d10")}
 </svg>
 '''
 open(f"{D}/logo.svg", "w").write(logo)
@@ -79,7 +64,7 @@ body{{width:{W}px;height:{H}px;overflow:hidden;background:#070a0f;font-family:In
 .grid{{position:absolute;inset:0;background-image:linear-gradient(rgba(123,138,163,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(123,138,163,.07) 1px,transparent 1px);background-size:40px 40px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent)}}
 .hex{{position:absolute;right:-40px;top:-10px;width:900px;font:13px/27px "JetBrains Mono";color:rgba({MAIN_RGB},.06);transform:rotate(-8deg);word-break:break-all}}
 .left{{position:absolute;left:90px;top:0;bottom:0;display:flex;align-items:center;gap:44px}}
-.left img{{width:250px;height:250px;border-radius:50%;box-shadow:0 0 0 2px rgba({MAIN_RGB},.35),0 0 80px rgba({MAIN_RGB},.25)}}
+.left img{{width:250px;height:250px;border-radius:50%}}
 h1{{font-family:"Inter Display",Inter;font-weight:800;font-size:118px;letter-spacing:.06em;color:#e6ecf5;line-height:1}}
 .chip{{display:inline-block;margin-left:18px;padding:8px 16px;border:2px solid rgba({MAIN_RGB},.55);border-radius:999px;font:600 26px "JetBrains Mono";color:{MAIN};vertical-align:middle;letter-spacing:0}}
 .tag{{margin-top:18px;font-size:30px;font-weight:600;color:#e6ecf5}}

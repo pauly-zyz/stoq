@@ -7,7 +7,8 @@ const RPC = process.env.RPC_URL || 'https://rpc.mainnet.chain.robinhood.com';
 const CHAIN_ID = Number(process.env.CHAIN_ID || 4663);
 const API = process.env.RH_API || 'https://api.robinhood.com/rhj';
 const chain = defineChain({ id: CHAIN_ID, name: `chain-${CHAIN_ID}`, nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, rpcUrls: { default: { http: [RPC] } } });
-const client = createPublicClient({ chain, transport: http(RPC, { batch: { batchSize: 100 } }) });
+// No JSON-RPC batching: the public RPC intermittently rejects whole batches; verifyStockAddresses limits concurrency itself.
+const client = createPublicClient({ chain, transport: http(RPC, { retryCount: 2 }) });
 
 // Verified addresses are immutable facts about deployed code: cache them for the life of the instance.
 const verifiedCache = new Set<string>();
@@ -30,8 +31,9 @@ export default async function stocks(_req: IncomingMessage, res: ServerResponse)
       .flatMap((a) => a.deployments.filter((d) => d.chainId === CHAIN_ID && isAddress(d.contractAddress)).map((d) => getAddress(d.contractAddress) as Address))
       .filter((a) => !verifiedCache.has(a.toLowerCase()) && !rejected.has(a.toLowerCase()));
     if (candidates.length) {
-      const ok = await verifyStockAddresses(client, candidates);
-      for (const a of candidates) (ok.has(a.toLowerCase()) ? verifiedCache : rejected).add(a.toLowerCase());
+      const { ok, bad } = await verifyStockAddresses(client, candidates, undefined, 12);
+      ok.forEach((a) => verifiedCache.add(a));
+      bad.forEach((a) => rejected.add(a));
     }
     const list = buildStockList(assets, prices.quotes, CHAIN_ID, verifiedCache);
     res.setHeader('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=300');

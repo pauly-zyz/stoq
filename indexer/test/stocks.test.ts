@@ -28,7 +28,16 @@ describe('stock list', () => {
         return address === TSLA ? beaconWord : ('0x' + '0'.repeat(64)) as Hex;
       },
     };
-    const ok = await verifyStockAddresses(client, [TSLA, FAKE]);
+    const { ok, bad } = await verifyStockAddresses(client, [TSLA, FAKE]);
     expect([...ok]).toEqual([TSLA.toLowerCase()]);
+    expect([...bad]).toEqual([FAKE.toLowerCase()]);
+  });
+
+  it('treats a failed read as unknown, never as fake', async () => {
+    let calls = 0;
+    const flaky = { async getStorageAt(): Promise<Hex> { calls++; throw new Error('429'); } };
+    const { ok, bad } = await verifyStockAddresses(flaky, [TSLA]);
+    expect(ok.size + bad.size).toBe(0);
+    expect(calls).toBe(3);
   });
 });

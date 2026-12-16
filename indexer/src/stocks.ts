@@ -78,13 +78,40 @@ export interface StorageReader {
   getStorageAt(args: { address: Address; slot: Hex }): Promise<Hex | undefined>;
 }
 
-/** Returns the lower-cased addresses whose ERC-1967 beacon is Robinhood's stock beacon. */
-export async function verifyStockAddresses(client: StorageReader, addresses: Address[], beacon: Address = ROBINHOOD_STOCK_BEACON): Promise<Set<string>> {
+/**
+ * Checks each address's ERC-1967 beacon slot. `ok`: beacon is Robinhood's stock beacon. `bad`: the slot was
+ * read and holds something else (a definite mismatch). Addresses whose read failed are in neither set, so a
+ * transient RPC error never marks a genuine token as fake. Reads go in chunks to stay under RPC rate limits.
+ */
+export async function verifyStockAddresses(
+  client: StorageReader,
+  addresses: Address[],
+  beacon: Address = ROBINHOOD_STOCK_BEACON,
+  chunk = 40,
+): Promise<{ ok: Set<string>; bad: Set<string> }> {
   const want = beacon.toLowerCase().slice(2).padStart(64, '0');
   const ok = new Set<string>();
-  const res = await Promise.all(addresses.map((address) => client.getStorageAt({ address, slot: BEACON_SLOT }).catch(() => undefined)));
-  res.forEach((v, i) => {
-    if (v && v.toLowerCase().slice(2).padStart(64, '0') === want) ok.add(addresses[i]!.toLowerCase());
-  });
-  return ok;
+  const bad = new Set<string>();
+  for (let i = 0; i < addresses.length; i += chunk) {
+    const part = addresses.slice(i, i + chunk);
+    const res = await Promise.all(
+      part.map(async (address) => {
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try {
+            return await client.getStorageAt({ address, slot: BEACON_SLOT });
+          } catch {
+            await new Promise((r) => setTimeout(r, 200 * (attempt + 1)));
+          }
+        }
+        return null; // unknown
+      }),
+    );
+    res.forEach((v, k) => {
+      if (v === null) return;
+      const a = part[k]!.toLowerCase();
+      if ((v ?? '0x').toLowerCase().slice(2).padStart(64, '0') === want) ok.add(a);
+      else bad.add(a);
+    });
+  }
+  return { ok, bad };
 }

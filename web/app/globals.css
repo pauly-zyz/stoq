@@ -25,12 +25,6 @@ body { overflow-x: clip; }
 body { @apply bg-ink-950 text-ink-100 antialiased; }
 ::selection { background: color-mix(in srgb, var(--color-accent) 35%, transparent); }
 
-body {
-  background-image:
-    radial-gradient(1200px 600px at 15% -10%, rgba(245, 184, 65, 0.10), transparent 60%),
-    radial-gradient(900px 500px at 100% 0%, rgba(201, 130, 26, 0.06), transparent 60%);
-  background-attachment: fixed;
-}
 
 /* gold gradient text */
 .text-gold {
@@ -60,6 +54,18 @@ body {
 .card-glow:hover { border-color: rgba(245, 184, 65, 0.45); transform: translateY(-2px); box-shadow: 0 10px 40px -20px rgba(245, 184, 65, 0.45); }
 
 /* ---------- motion ---------- */
+/* site background: grid panning diagonally, faded towards the edges */
+@keyframes stoq-pan { to { background-position: 48px 48px, 48px 48px; } }
+.bg-pan {
+  background-image: linear-gradient(rgba(123,138,163,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(123,138,163,.055) 1px, transparent 1px);
+  background-size: 48px 48px;
+  animation: stoq-pan 6s linear infinite;
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 20%, transparent 85%);
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 20%, transparent 85%);
+}
+@keyframes stoq-drift-3 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(60px,-40px) scale(1.15); } }
+.orb-3 { animation: stoq-drift-3 22s ease-in-out infinite; }
+
 @keyframes stoq-fade-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 .anim-fade-up { opacity: 0; animation: stoq-fade-up .8s cubic-bezier(.2,.7,.2,1) forwards; }
 .delay-1 { animation-delay: .08s; } .delay-2 { animation-delay: .18s; } .delay-3 { animation-delay: .3s; } .delay-4 { animation-delay: .45s; }
@@ -76,7 +82,7 @@ body {
 /* drifting gold light behind the hero */
 @keyframes stoq-drift { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(40px,-30px) scale(1.12); } }
 @keyframes stoq-drift-2 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-50px,25px) scale(.92); } }
-.orb { position: absolute; border-radius: 9999px; filter: blur(70px); pointer-events: none; }
+.orb { position: absolute; border-radius: 9999px; filter: blur(70px); pointer-events: none; will-change: transform; }
 .orb-1 { animation: stoq-drift 14s ease-in-out infinite; }
 .orb-2 { animation: stoq-drift-2 18s ease-in-out infinite; }
 
@@ -107,5 +113,5 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .anim-fade-up, .reveal, .reveal-stagger > * { opacity: 1 !important; transform: none !important; animation: none !important; transition: none !important; }
-  .orb-1, .orb-2, .btn-shine::after, .text-gold, .marquee-track, .merkle-node, .merkle-leaf, .live-dot::after { animation: none !important; }
+  .bg-pan, .orb-1, .orb-2, .orb-3, .btn-shine::after, .text-gold, .marquee-track, .merkle-node, .merkle-leaf, .live-dot::after { animation: none !important; }
 }

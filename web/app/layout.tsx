@@ -3,6 +3,7 @@ import Link from 'next/link';
 import './globals.css';
 import { Providers } from '@/components/Providers';
 import { Nav } from '@/components/Nav';
+import { Background } from '@/components/Background';
 import { config, deployed } from '@/lib/config';
 
 export const metadata: Metadata = {
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body className="min-h-screen font-sans">
+        <Background />
         <Providers>
           <Nav />
           {!deployed && (

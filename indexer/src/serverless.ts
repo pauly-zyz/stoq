@@ -47,10 +47,13 @@ export function createChainIndexHandler(o: ChainIndexOptions) {
     const { list, head } = await vaults();
     const addrs = list.map((v) => v.vault);
     let withdrawals = 0;
-    for (let i = 0; i < addrs.length; i += 500) {
-      const batch = addrs.slice(i, i + 500);
-      const { items } = await chunked(o.startBlock, (fromBlock, toBlock) => o.client.getLogs({ address: batch, event: WITHDRAWN, fromBlock, toBlock }));
-      withdrawals += items.length;
+    // One query per vault: this RPC allows ~10M blocks for a single address, but only 100k for an
+    // address list and 30k with no address filter.
+    for (let i = 0; i < addrs.length; i += 10) {
+      const counts = await Promise.all(
+        addrs.slice(i, i + 10).map(async (address) => (await chunked(o.startBlock, (fromBlock, toBlock) => o.client.getLogs({ address, event: WITHDRAWN, fromBlock, toBlock }))).items.length),
+      );
+      withdrawals += counts.reduce((a, b) => a + b, 0);
     }
     const tvl: Record<string, string> = { ETH: '0' };
     let eth = 0n;

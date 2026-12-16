@@ -25,7 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main className="mx-auto max-w-6xl px-5 py-10">{children}</main>
           <footer className="border-t border-ink-800 py-8 text-xs text-ink-400">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5">
-              <span>{config.preset.testnet ? 'Stoq is unaudited software on testnet. Use test funds only.' : 'Stoq is unaudited software. Use small amounts only.'}</span>
+              <span>{config.preset.testnet ? 'Stoq on testnet. Use test funds only.' : 'Stoq · post-quantum vault'}</span>
               <span>
                 Network: {config.chain.name} (chain ID {config.chain.id}) ·{' '}
                 <Link href="/docs/#network" className="underline hover:text-ink-100">sources</Link>

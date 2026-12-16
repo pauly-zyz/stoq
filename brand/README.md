@@ -10,4 +10,4 @@
 
 The logo is designed to stay inside a circle, because DexScreener and most wallets crop icons round.
 
-Regenerate: `python3 brand/build.py && node brand/render.cjs` (needs Playwright + Chromium, Inter and JetBrains Mono fonts).
+Regenerate: `python3 brand/build.py [teal|blue|gold|violet] && node brand/render.cjs` (needs Playwright + Chromium, Inter and JetBrains Mono fonts).

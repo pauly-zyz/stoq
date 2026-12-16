@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { LiveStats } from '@/components/LiveStats';
 import { MerkleArt } from '@/components/MerkleArt';
+import { Reveal } from '@/components/Reveal';
 import { config } from '@/lib/config';
 
 const icon = {
@@ -34,25 +35,31 @@ const protects = [
   { i: icon.lock, t: 'Not even the team', d: 'There is no admin function that can move your funds, and the vault contract cannot be upgraded.' },
 ];
 
+const ticker = ['No admin keys', 'WOTS+ one-time signatures', '1,024 keys per set', 'Merkle root on-chain', 'Gasless ETH withdrawals', 'Optional withdrawal timelock', 'Source verified on Sourcify', 'ETH + USDG'];
+
 export default function Landing() {
   return (
     <div className="space-y-24">
       <section className="relative">
         <div aria-hidden className="bg-grid pointer-events-none absolute -inset-x-20 -top-16 bottom-0 -z-10" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+          <div className="orb orb-1 -left-24 top-0 h-80 w-80 bg-accent/20" />
+          <div className="orb orb-2 right-0 top-24 h-96 w-96 bg-accent-strong/10" />
+        </div>
         <div className="grid gap-12 pt-8 md:grid-cols-[1.15fr_1fr] md:items-center">
           <div>
-            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.18em] text-accent">
-              <span className="h-1.5 w-1.5 rounded-full bg-ok" /> {config.preset.testnet ? `Testnet · ${config.chain.name}` : `Live on ${config.chain.name}`}
+            <p className="anim-fade-up mb-5 inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.18em] text-accent">
+              <span className="live-dot h-1.5 w-1.5 rounded-full bg-ok" /> {config.preset.testnet ? `Testnet · ${config.chain.name}` : `Live on ${config.chain.name}`}
             </p>
-            <h1 className="text-4xl font-bold leading-[1.08] tracking-tight md:text-6xl">
+            <h1 className="anim-fade-up delay-1 text-4xl font-bold leading-[1.08] tracking-tight md:text-6xl">
               Assets in your vault stay <span className="text-gold">safe</span> even if your wallet key is compromised.
             </h1>
-            <p className="mt-6 max-w-xl text-lg text-ink-300">
+            <p className="anim-fade-up delay-2 mt-6 max-w-xl text-lg text-ink-300">
               Stoq is a personal vault for ETH and USDG. Moving funds out takes a hash-based one-time signature (WOTS+), verified on-chain — a
               scheme that does not rely on the elliptic-curve math quantum computers are expected to break.
             </p>
-            <div className="mt-9 flex flex-wrap items-center gap-3">
-              <Link href="/create/" className="rounded-xl bg-accent px-6 py-3 text-sm font-semibold text-ink-950 shadow-[0_8px_30px_-8px_rgba(245,184,65,0.6)] transition hover:bg-accent-strong">
+            <div className="anim-fade-up delay-3 mt-9 flex flex-wrap items-center gap-3">
+              <Link href="/create/" className="btn-shine rounded-xl bg-accent px-6 py-3 text-sm font-semibold text-ink-950 shadow-[0_8px_30px_-8px_rgba(245,184,65,0.6)] transition hover:bg-accent-strong">
                 Create a vault
               </Link>
               <Link href="/vault/" className="rounded-xl border border-ink-600 bg-ink-900/60 px-6 py-3 text-sm font-semibold transition hover:border-accent/50">
@@ -61,7 +68,7 @@ export default function Landing() {
               <Link href="/docs/" className="px-2 py-3 text-sm text-ink-300 underline-offset-4 hover:text-ink-100 hover:underline">How it works →</Link>
             </div>
           </div>
-          <div className="relative rounded-2xl border border-ink-700 bg-ink-900/70 p-5 shadow-[0_30px_80px_-40px_rgba(245,184,65,0.35)]">
+          <div className="anim-fade-up delay-4 relative rounded-2xl border border-ink-700 bg-ink-900/70 p-5 shadow-[0_30px_80px_-40px_rgba(245,184,65,0.35)]">
             <MerkleArt />
             <div className="mt-2 rounded-xl border border-ink-700 bg-ink-950/80 p-4 font-mono text-[11px] leading-relaxed text-ink-300">
               <div><span className="text-accent">leaf</span> = WOTS+.recover(signature, message)</div>
@@ -71,15 +78,32 @@ export default function Landing() {
             </div>
           </div>
         </div>
-        <div className="mt-14">
+        <Reveal className="mt-14">
           <LiveStats />
-        </div>
+        </Reveal>
       </section>
 
+      <div className="marquee relative -mx-5 overflow-hidden border-y border-ink-800 bg-ink-900/40 py-4 [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
+        <div className="marquee-track gap-10 pr-10 font-mono text-sm uppercase tracking-[0.18em] text-ink-400">
+          {[0, 1].map((dup) => (
+            <div key={dup} className="flex shrink-0 items-center gap-10" aria-hidden={dup === 1}>
+              {ticker.map((t) => (
+                <span key={t} className="flex items-center gap-10 whitespace-nowrap">
+                  {t}
+                  <span className="h-1.5 w-1.5 rotate-45 bg-accent/70" />
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
       <section>
+        <Reveal>
         <h2 className="text-center text-3xl font-bold tracking-tight">How it works</h2>
         <p className="mx-auto mt-3 max-w-2xl text-center text-ink-300">Three steps, all in your browser. Nothing secret is ever sent to a server.</p>
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
+        </Reveal>
+        <Reveal stagger className="mt-10 grid gap-4 md:grid-cols-3">
           {steps.map((s) => (
             <div key={s.n} className="card-glow rounded-2xl border border-ink-700 bg-ink-900/70 p-6">
               <div className="flex items-center justify-between">
@@ -90,10 +114,10 @@ export default function Landing() {
               <p className="mt-2 text-sm leading-relaxed text-ink-300">{s.d}</p>
             </div>
           ))}
-        </div>
+        </Reveal>
       </section>
 
-      <section className="grid gap-6 md:grid-cols-[1.4fr_1fr]">
+      <Reveal stagger className="grid gap-6 md:grid-cols-[1.4fr_1fr]">
         <div className="rounded-2xl border border-accent/25 bg-gradient-to-br from-accent/10 to-transparent p-7">
           <h3 className="text-xl font-semibold">What Stoq protects</h3>
           <div className="mt-6 space-y-5">
@@ -117,16 +141,16 @@ export default function Landing() {
           </ul>
           <Link href="/docs/#threat-model" className="mt-5 inline-block text-sm text-accent hover:underline">Read the full threat model →</Link>
         </div>
-      </section>
+      </Reveal>
 
-      <section className="relative overflow-hidden rounded-3xl border border-accent/30 bg-gradient-to-r from-accent/15 via-ink-900 to-ink-900 px-8 py-12 text-center md:px-16">
-        <img src="/logo.svg" alt="" aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full opacity-20" />
+      <Reveal><section className="relative overflow-hidden rounded-3xl border border-accent/30 bg-gradient-to-r from-accent/15 via-ink-900 to-ink-900 px-8 py-12 text-center md:px-16">
+        <img src="/logo.svg" alt="" aria-hidden className="orb-1 pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full opacity-20" />
         <h2 className="text-3xl font-bold tracking-tight">Open your vault in a few minutes</h2>
         <p className="mx-auto mt-3 max-w-xl text-ink-300">Write down 24 words, let your browser build 1,024 one-time keys, and deploy. Deposits are free from any wallet or exchange.</p>
-        <Link href="/create/" className="mt-7 inline-block rounded-xl bg-accent px-7 py-3 text-sm font-semibold text-ink-950 transition hover:bg-accent-strong">
+        <Link href="/create/" className="btn-shine mt-7 inline-block rounded-xl bg-accent px-7 py-3 text-sm font-semibold text-ink-950 transition hover:bg-accent-strong">
           Create a vault
         </Link>
-      </section>
+      </section></Reveal>
     </div>
   );
 }

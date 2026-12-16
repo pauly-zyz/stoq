@@ -34,7 +34,7 @@ body {
 
 /* gold gradient text */
 .text-gold {
-  background: linear-gradient(100deg, #ffe3a3 0%, #f5b841 45%, #c9821a 100%);
+  background: linear-gradient(100deg, #ffe3a3 0%, #f5b841 25%, #c9821a 50%, #f5b841 75%, #ffe3a3 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -50,7 +50,7 @@ body {
 }
 
 /* signal travelling along the Merkle path */
-@keyframes stoq-dash { to { stroke-dashoffset: -240; } }
+@keyframes stoq-dash { to { stroke-dashoffset: 240; } }
 .merkle-flow { stroke-dasharray: 12 228; animation: stoq-dash 2.8s linear infinite; }
 @keyframes stoq-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
 .merkle-pulse { animation: stoq-pulse 2.8s ease-in-out infinite; }
@@ -58,3 +58,54 @@ body {
 
 .card-glow { transition: border-color .2s, transform .2s, box-shadow .2s; }
 .card-glow:hover { border-color: rgba(245, 184, 65, 0.45); transform: translateY(-2px); box-shadow: 0 10px 40px -20px rgba(245, 184, 65, 0.45); }
+
+/* ---------- motion ---------- */
+@keyframes stoq-fade-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.anim-fade-up { opacity: 0; animation: stoq-fade-up .8s cubic-bezier(.2,.7,.2,1) forwards; }
+.delay-1 { animation-delay: .08s; } .delay-2 { animation-delay: .18s; } .delay-3 { animation-delay: .3s; } .delay-4 { animation-delay: .45s; }
+
+/* scroll reveal (toggled by <Reveal>) */
+.reveal { opacity: 0; transform: translateY(26px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
+.reveal.is-visible { opacity: 1; transform: none; }
+.reveal-stagger > * { opacity: 0; transform: translateY(22px); transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
+.reveal-stagger.is-visible > * { opacity: 1; transform: none; }
+.reveal-stagger.is-visible > *:nth-child(2) { transition-delay: .12s; }
+.reveal-stagger.is-visible > *:nth-child(3) { transition-delay: .24s; }
+.reveal-stagger.is-visible > *:nth-child(4) { transition-delay: .36s; }
+
+/* drifting gold light behind the hero */
+@keyframes stoq-drift { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(40px,-30px) scale(1.12); } }
+@keyframes stoq-drift-2 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-50px,25px) scale(.92); } }
+.orb { position: absolute; border-radius: 9999px; filter: blur(70px); pointer-events: none; }
+.orb-1 { animation: stoq-drift 14s ease-in-out infinite; }
+.orb-2 { animation: stoq-drift-2 18s ease-in-out infinite; }
+
+/* light sweep across primary buttons */
+.btn-shine { position: relative; overflow: hidden; isolation: isolate; }
+.btn-shine::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.45) 50%, transparent 70%); transform: translateX(-120%); animation: stoq-shine 4.5s ease-in-out infinite; }
+@keyframes stoq-shine { 0%, 60% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+
+/* gold text shimmer */
+@keyframes stoq-gold-move { to { background-position: 200% center; } }
+.text-gold { background-size: 200% auto; animation: stoq-gold-move 6s linear infinite; }
+
+/* scrolling feature ticker */
+@keyframes stoq-marquee { to { transform: translateX(-50%); } }
+.marquee-track { display: flex; width: max-content; animation: stoq-marquee 38s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+
+/* Merkle: nodes on the signed path light up leaf -> root in sequence */
+@keyframes stoq-node { 0%, 100% { fill: #0b1018; } 8%, 30% { fill: rgba(245,184,65,.35); } }
+.merkle-node { animation: stoq-node 2.8s ease-in-out infinite; }
+@keyframes stoq-twinkle { 0%, 100% { stroke-opacity: .35; } 50% { stroke-opacity: .9; } }
+.merkle-leaf { animation: stoq-twinkle 3.6s ease-in-out infinite; }
+
+/* live dot */
+@keyframes stoq-ping { 0% { transform: scale(1); opacity: .7; } 80%, 100% { transform: scale(2.6); opacity: 0; } }
+.live-dot { position: relative; }
+.live-dot::after { content: ""; position: absolute; inset: 0; border-radius: 9999px; background: inherit; animation: stoq-ping 1.8s cubic-bezier(0,0,.2,1) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-fade-up, .reveal, .reveal-stagger > * { opacity: 1 !important; transform: none !important; animation: none !important; transition: none !important; }
+  .orb-1, .orb-2, .btn-shine::after, .text-gold, .marquee-track, .merkle-node, .merkle-leaf, .live-dot::after { animation: none !important; }
+}

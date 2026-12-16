@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { formatUnits } from 'viem';
 import { config } from '@/lib/config';
 
@@ -16,6 +16,24 @@ function short(v: string) {
   return n.toLocaleString(undefined, { maximumFractionDigits: 2 });
 }
 
+/** Counts up from 0 to `to` once the value is known. Keeps the final value's formatting. */
+function CountUp({ to, format }: { to: number; format: (n: number) => string }) {
+  const [v, setV] = useState(0);
+  const raf = useRef(0);
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return setV(to);
+    const start = performance.now();
+    const tick = (t: number) => {
+      const p = Math.min(1, (t - start) / 1400);
+      setV(to * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) raf.current = requestAnimationFrame(tick);
+    };
+    raf.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf.current);
+  }, [to]);
+  return <>{format(v >= to ? to : v)}</>;
+}
+
 export function LiveStats() {
   const [s, setS] = useState<Stats | null>(null);
   useEffect(() => {
@@ -25,10 +43,12 @@ export function LiveStats() {
       .then(setS)
       .catch(() => setS(null));
   }, []);
-  const items: [string, string][] = [
-    ['Vaults', s ? s.vaults.toLocaleString() : '—'],
-    ['Withdrawals', s ? s.withdrawals.toLocaleString() : '—'],
-    ['ETH secured', s ? short(formatUnits(BigInt(s.tvl.ETH ?? '0'), 18)) : '—'],
+  const int = (n: number) => Math.round(n).toLocaleString();
+  const eth = s ? Number(formatUnits(BigInt(s.tvl.ETH ?? '0'), 18)) : 0;
+  const items: [string, React.ReactNode][] = [
+    ['Vaults', s ? <CountUp to={s.vaults} format={int} /> : '—'],
+    ['Withdrawals', s ? <CountUp to={s.withdrawals} format={int} /> : '—'],
+    ['ETH secured', s ? <CountUp to={eth} format={(n) => (n >= eth ? short(String(eth)) : n.toFixed(eth < 0.01 ? 5 : 2))} /> : '—'],
     ['Admin keys over funds', 'None'],
   ];
   return (

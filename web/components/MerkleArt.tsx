@@ -33,9 +33,11 @@ export function MerkleArt() {
       ))}
       {nodes.map((n, k) =>
         n.l === 3 ? (
-          <rect key={k} x={n.x - 15} y={n.y - 15} width={30} height={30} rx={6} fill="#0b1018" stroke={n.on ? '#f5b841' : '#3a4a61'} strokeWidth={n.on ? 3 : 1.5} className={n.on ? 'merkle-pulse' : undefined} />
+          <rect key={k} x={n.x - 15} y={n.y - 15} width={30} height={30} rx={6} fill="#0b1018" stroke={n.on ? '#f5b841' : '#7b8aa3'} strokeWidth={n.on ? 3 : 1.5}
+            className={n.on ? 'merkle-node' : 'merkle-leaf'} style={n.on ? undefined : { animationDelay: `${(k % 5) * 0.55}s` }} />
         ) : (
-          <circle key={k} cx={n.x} cy={n.y} r={n.l === 0 ? 20 : 11} fill="#0b1018" stroke={n.on ? '#f5b841' : '#3a4a61'} strokeWidth={n.on ? 3 : 1.5} />
+          <circle key={k} cx={n.x} cy={n.y} r={n.l === 0 ? 20 : 11} fill="#0b1018" stroke={n.on ? '#f5b841' : '#3a4a61'} strokeWidth={n.on ? 3 : 1.5}
+            className={n.on ? 'merkle-node' : undefined} style={n.on ? { animationDelay: `${(3 - n.l) * 0.35}s` } : undefined} />
         ),
       )}
       <text x={rx + 32} y={ry + 5} fontFamily="ui-monospace, monospace" fontSize={13} fill="#7b8aa3">root (on-chain)</text>

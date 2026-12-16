@@ -15,7 +15,7 @@
 - [~] Tahap 5 — Testnet: skrip deploy + E2E lokal SELESAI; deploy testnet MENUNGGU IZIN
 - [x] Tahap 6 — Fee & timelock
 - [x] Tahap 7 — Registry migrasi darurat
-- [x] Tahap 8 — Saham ter-tokenisasi: riset SELESAI; **owner memilih jalur paling efisien (2026-12-16) → opsi A: ditunda**. Produk hanya ETH + USDG; klaim saham dihapus dari web/README. Dibuka lagi kalau Robinhood merilis aturan transfer on-chain + alamat token resmi.
+- [x] Tahap 8 — Saham ter-tokenisasi: **DIAKTIFKAN 2026-12-16 atas perintah owner**. Token saham Robinhood tanpa allowlist (hanya blocklist/pause/adminBurn penerbit), terbukti di mainnet + fork test. Daftar resmi api.robinhood.com/rhj, alamat diverifikasi on-chain via beacon 0xe10b…1b00 (`/api/stocks`). Detail: docs/STAGE8_STOCK_TOKENS_RESEARCH.md.
 - [x] Tahap 9 — Relayer
 - [x] Tahap 10 — Indexer + transparansi
 - [x] Tahap 11 — Token $STOQ: kontrak selesai; peluncuran MENUNGGU IZIN (tanpa skrip DEX)

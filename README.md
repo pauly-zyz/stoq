@@ -13,7 +13,7 @@ the transaction (your normal wallet, or a relayer) has no authority at all.
 > deployed on it (USDG and others) still use ECDSA keys and admin roles. Stoq does not make them
 > quantum-safe. A token issuer that can freeze or pause its token can still do that inside a vault.
 
-Supported assets: **ETH and USDG.** Tokenized stocks are deferred (see `docs/STAGE8_STOCK_TOKENS_RESEARCH.md`).
+Supported assets: **ETH, USDG and Robinhood stock tokens** on Robinhood Chain (216 at launch) (official list via `api.robinhood.com/rhj`, every address verified on-chain; see `docs/STAGE8_STOCK_TOKENS_RESEARCH.md`). The stock issuer can pause, block and burn its tokens, also inside a vault.
 
 Status: **live on Robinhood Chain mainnet (chain 4663), NOT externally audited.** Addresses and checks: `docs/MAINNET_DEPLOYMENT.md`. Use small amounts only.
 

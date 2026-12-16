@@ -22,6 +22,7 @@ export const config = {
   timelock: d?.timelock ?? null,
   relayerUrl: process.env.NEXT_PUBLIC_RELAYER_URL || '',
   indexerUrl: process.env.NEXT_PUBLIC_INDEXER_URL || '',
+  stocksUrl: process.env.NEXT_PUBLIC_STOCKS_URL || '',
 };
 
 export const deployed = config.factory !== null;
@@ -38,4 +39,6 @@ function cap(v: string | undefined, fallback: string): string | null {
 export const depositCaps = config.preset.testnet
   ? { ETH: null, USDG: null }
   : { ETH: cap(process.env.NEXT_PUBLIC_DEPOSIT_CAP_ETH, '1'), USDG: cap(process.env.NEXT_PUBLIC_DEPOSIT_CAP_USDG, '2500') };
+/** Beta cap for each stock position, in USD at the current Robinhood price. */
+export const stockCapUsd: number | null = config.preset.testnet ? null : Number(cap(process.env.NEXT_PUBLIC_DEPOSIT_CAP_STOCK_USD, '2500') ?? 0) || null;
 export const ZERO: Address = '0x0000000000000000000000000000000000000000';

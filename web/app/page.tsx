@@ -35,7 +35,7 @@ const protects = [
   { i: icon.lock, t: 'Not even the team', d: 'There is no admin function that can move your funds, and the vault contract cannot be upgraded.' },
 ];
 
-const ticker = ['No admin keys', 'WOTS+ one-time signatures', '1,024 keys per set', 'Merkle root on-chain', 'Gasless ETH withdrawals', 'Optional withdrawal timelock', 'Source verified on Sourcify', 'ETH + USDG'];
+const ticker = ['No admin keys', 'WOTS+ one-time signatures', '1,024 keys per set', 'Merkle root on-chain', 'Gasless ETH withdrawals', 'Optional withdrawal timelock', 'Source verified on Sourcify', 'ETH + USDG', 'Robinhood stock tokens'];
 
 export default function Landing() {
   return (
@@ -55,7 +55,7 @@ export default function Landing() {
               Assets in your vault stay <span className="text-gold">safe</span> even if your wallet key is compromised.
             </h1>
             <p className="anim-fade-up delay-2 mt-6 max-w-xl text-lg text-ink-300">
-              Stoq is a personal vault for ETH and USDG. Moving funds out takes a hash-based one-time signature (WOTS+), verified on-chain — a
+              Stoq is a personal vault for ETH, USDG and Robinhood stock tokens. Moving funds out takes a hash-based one-time signature (WOTS+), verified on-chain — a
               scheme that does not rely on the elliptic-curve math quantum computers are expected to break.
             </p>
             <div className="anim-fade-up delay-3 mt-9 flex flex-wrap items-center gap-3">
@@ -136,6 +136,7 @@ export default function Landing() {
           <h3 className="text-xl font-semibold">What it does not protect</h3>
           <ul className="mt-5 list-disc space-y-3 pl-5 text-sm text-ink-300">
             <li>Robinhood Chain itself and the token contracts you hold still use ECDSA. Stoq does not make them quantum-resistant.</li>
+            <li>Issuer actions: Robinhood can pause, block or burn its stock tokens, and token issuers can freeze their own tokens — even inside your vault.</li>
             <li>Assets outside your vault, and your Stoq recovery phrase if it is stolen.</li>
             <li>Bugs: the contracts have not been externally audited yet.</li>
           </ul>

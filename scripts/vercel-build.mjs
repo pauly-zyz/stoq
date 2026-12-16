@@ -3,20 +3,21 @@
 //   /api/relayer/*   -> relayer/src/vercel.ts   (needs RELAYER_PRIVATE_KEY in Vercel env)
 //   /api/indexer/*   -> indexer/src/vercel.ts   (stateless, CDN-cached)
 //   /api/monitor     -> indexer/src/monitor-vercel.ts (Vercel Cron every 5 min; alerts to ALERT_WEBHOOK)
+//   /api/stocks      -> indexer/src/stocks-vercel.ts (official Robinhood stock list + prices, verified on-chain)
 // Security headers live here (vercel.json "headers" are not applied to Build Output API deployments).
 import { execSync } from 'node:child_process';
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { build } from 'esbuild';
 
 const OUT = '.vercel/output';
-const env = { ...process.env, NEXT_PUBLIC_RELAYER_URL: process.env.NEXT_PUBLIC_RELAYER_URL ?? '/api/relayer', NEXT_PUBLIC_INDEXER_URL: process.env.NEXT_PUBLIC_INDEXER_URL ?? '/api/indexer' };
+const env = { ...process.env, NEXT_PUBLIC_RELAYER_URL: process.env.NEXT_PUBLIC_RELAYER_URL ?? '/api/relayer', NEXT_PUBLIC_INDEXER_URL: process.env.NEXT_PUBLIC_INDEXER_URL ?? '/api/indexer', NEXT_PUBLIC_STOCKS_URL: process.env.NEXT_PUBLIC_STOCKS_URL ?? '/api/stocks' };
 execSync('pnpm --filter @stoq/web build', { stdio: 'inherit', env });
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(`${OUT}/static`, { recursive: true });
 cpSync('web/out', `${OUT}/static`, { recursive: true });
 
-for (const [name, entry] of [['relayer', 'relayer/src/vercel.ts'], ['indexer', 'indexer/src/vercel.ts'], ['monitor', 'indexer/src/monitor-vercel.ts']]) {
+for (const [name, entry] of [['relayer', 'relayer/src/vercel.ts'], ['indexer', 'indexer/src/vercel.ts'], ['monitor', 'indexer/src/monitor-vercel.ts'], ['stocks', 'indexer/src/stocks-vercel.ts']]) {
   const dir = `${OUT}/functions/api/${name}.func`;
   mkdirSync(dir, { recursive: true });
   await build({

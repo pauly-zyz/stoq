@@ -46,6 +46,8 @@ export const robinhoodMainnet: NetworkPreset = {
     nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
     rpcUrls: { default: { http: ['https://rpc.mainnet.chain.robinhood.com'] } },
     blockExplorers: { default: { name: 'Robinhood Chain Explorer (Blockscout)', url: 'https://robinhoodchain.blockscout.com' } },
+    // Multicall3 bytecode confirmed on chain 4663 (eth_getCode) before use.
+    contracts: { multicall3: { address: '0xcA11bde05977b3631167028862bE2a173976CA11' } },
   }),
   sources: [
     { label: 'Robinhood Chain docs — Connecting', url: 'https://docs.robinhood.com/chain/connecting' },

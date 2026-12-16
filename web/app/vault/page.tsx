@@ -5,7 +5,8 @@ import { formatEther, formatUnits, getAddress, isAddress, parseEther, parseUnits
 import { erc20Abi, stoqVaultAbi } from '@stoq/abi';
 import { decryptMnemonic, isLowOnKeys, LOW_KEYS_THRESHOLD, normalizeMnemonic, validateMnemonic, type KeySetContext } from '@stoq/wots';
 import { Button, Card, Input, Mono, Notice, Progress, Stat } from '@/components/ui';
-import { config, deployed, depositCaps, ZERO } from '@/lib/config';
+import { config, deployed, depositCaps, stockCapUsd, ZERO } from '@/lib/config';
+import { shareUnits, stockBalances, stockPreflight, stockValue, usd, useStocks, type Stock } from '@/lib/stocks';
 import { publicClient } from '@/lib/wagmi';
 import { store } from '@/lib/storage';
 import { leafStatus, readVault, tokenInfo, type VaultState } from '@/lib/vault';
@@ -150,6 +151,8 @@ function Dashboard({ vault }: { vault: Address }) {
         </div>
       )}
 
+      {state && config.stocksUrl && <StocksCard vault={vault} state={state} />}
+
       {keys && isLowOnKeys(keys.available) && (
         <Notice tone={keys.available < 5 ? 'danger' : 'warn'} title={`Only ${keys.available} one-time keys left`}>
           Rotate to a new key set now. Below {LOW_KEYS_THRESHOLD} keys you risk being locked out: rotating itself needs one key.
@@ -180,29 +183,102 @@ function Dashboard({ vault }: { vault: Address }) {
   );
 }
 
+function StockSelect({ stocks, value, onChange, only }: { stocks: Stock[]; value: Address | ''; onChange: (a: Address) => void; only?: Map<Address, bigint> }) {
+  const [q, setQ] = useState('');
+  const list = stocks.filter((x) => (!only || only.has(x.address)) && (!q || x.symbol.toLowerCase().includes(q.toLowerCase()) || x.name.toLowerCase().includes(q.toLowerCase())));
+  return (
+    <div className="space-y-2">
+      <Input label="Stock" placeholder="Search: TSLA, Apple, SPY…" value={q} onChange={(e) => setQ(e.target.value)} />
+      <select value={value} onChange={(e) => onChange(e.target.value as Address)} size={Math.min(6, Math.max(2, list.length))} className="w-full rounded-lg border border-ink-600 bg-ink-950 p-1 text-sm">
+        {list.map((x) => (
+          <option key={x.address} value={x.address}>
+            {x.symbol} — {x.name}{x.price ? ` · ${usd(Number(x.price))}` : ''}{x.halted ? ' · trading halted' : ''}
+          </option>
+        ))}
+      </select>
+      {list.length === 0 && <p className="text-xs text-ink-400">{only ? 'This vault holds no stock tokens.' : 'No match.'}</p>}
+    </div>
+  );
+}
+
+function StocksCard({ vault, state }: { vault: Address; state: VaultState }) {
+  const { stocks, error } = useStocks();
+  const [held, setHeld] = useState<Map<Address, bigint> | null>(null);
+  useEffect(() => {
+    if (!stocks.length) return;
+    stockBalances(vault, stocks).then(setHeld).catch(() => setHeld(null));
+  }, [vault, stocks, state]);
+  const rows = stocks.filter((x) => held?.get(x.address));
+  const total = rows.reduce((t, x) => t + (stockValue(held!.get(x.address)!, x) ?? 0), 0);
+  return (
+    <Card title="Stocks in this vault">
+      {error && <Notice tone="warn">Stock prices are unavailable right now ({error}). Balances on-chain are unaffected.</Notice>}
+      {!error && held === null && <p className="text-sm text-ink-400">Loading {stocks.length || ''} Robinhood stock tokens…</p>}
+      {held && rows.length === 0 && <p className="text-sm text-ink-300">No stock tokens yet. Deposit any of {stocks.length} Robinhood stock tokens below.</p>}
+      {rows.length > 0 && (
+        <div className="space-y-2">
+          {rows.map((x) => {
+            const raw = held!.get(x.address)!;
+            return (
+              <div key={x.address} className="flex items-center justify-between rounded-xl border border-ink-700 bg-ink-950/60 px-4 py-3">
+                <div>
+                  <div className="font-semibold">{x.symbol} <span className="text-sm font-normal text-ink-400">{x.name}</span></div>
+                  <div className="text-xs text-ink-400">{formatUnits(raw, 18)} tokens · {shareUnits(raw, x).toLocaleString(undefined, { maximumFractionDigits: 6 })} shares{x.halted ? ' · trading halted' : ''}</div>
+                </div>
+                <div className="text-right font-semibold tabular-nums">{usd(stockValue(raw, x))}</div>
+              </div>
+            );
+          })}
+          <div className="flex justify-between px-1 pt-1 text-sm text-ink-300"><span>Total</span><span className="font-semibold text-ink-100">{usd(total)}</span></div>
+        </div>
+      )}
+      <p className="mt-3 text-[11px] text-ink-400">
+        Prices: Robinhood&apos;s public API (bid/ask midpoint × corporate-action multiplier), delayed up to ~30 s. Stock tokens are issued by Robinhood, who can pause transfers, block addresses and burn tokens — Stoq&apos;s keys cannot override the issuer.
+      </p>
+    </Card>
+  );
+}
+
 function DepositCard({ vault, state, onDone }: { vault: Address; state: VaultState | null; onDone: () => void }) {
   const [amount, setAmount] = useState('');
-  const [asset, setAsset] = useState<'ETH' | 'USDG'>('ETH');
+  const [asset, setAsset] = useState<'ETH' | 'USDG' | 'STOCK'>('ETH');
+  const [stockAddr, setStockAddr] = useState<Address | ''>('');
+  const [stockHeld, setStockHeld] = useState(0n);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const capStr = asset === 'ETH' ? depositCaps.ETH : depositCaps.USDG;
-  const decimals = asset === 'ETH' ? 18 : 6;
+  const { stocks } = useStocks();
+  const stock = stocks.find((x) => x.address === stockAddr) ?? null;
+  useEffect(() => {
+    if (asset !== 'STOCK' || !stock) return;
+    publicClient.readContract({ address: stock.address, abi: erc20Abi, functionName: 'balanceOf', args: [vault] }).then((b) => setStockHeld(b as bigint)).catch(() => setStockHeld(0n));
+  }, [asset, stock, vault, state]);
+  const capStr = asset === 'ETH' ? depositCaps.ETH : asset === 'USDG' ? depositCaps.USDG : null;
+  const decimals = asset === 'USDG' ? 6 : 18;
   const capWei = capStr ? parseUnits(capStr, decimals) : null;
-  const held = (asset === 'ETH' ? state?.eth : state?.usdg) ?? 0n;
+  const held = (asset === 'ETH' ? state?.eth : asset === 'USDG' ? state?.usdg : stockHeld) ?? 0n;
   let parsed: bigint | null = null;
   try {
     parsed = amount ? parseUnits(amount, decimals) : null;
   } catch {
     parsed = null;
   }
-  const overCap = capWei !== null && parsed !== null && held + parsed > capWei;
+  const stockAfterUsd = asset === 'STOCK' && stock && parsed !== null ? stockValue(held + parsed, stock) : null;
+  const overCap = asset === 'STOCK'
+    ? stockCapUsd !== null && stockAfterUsd !== null && stockAfterUsd > stockCapUsd
+    : capWei !== null && parsed !== null && held + parsed > capWei;
+  const token = asset === 'USDG' ? config.usdg : asset === 'STOCK' ? stock?.address ?? null : null;
   async function deposit() {
     if (overCap) return;
     setBusy(true);
     setErr('');
     try {
+      if (asset === 'STOCK') {
+        const why = await stockPreflight(stock!.address, [{ label: 'this vault', address: vault }]);
+        if (why) throw new Error(why);
+      }
+      // writeAndWait simulates the transfer first: a token that would refuse it never costs gas
       if (asset === 'ETH') await sendEthAndWait(vault, parsed!);
-      else await writeAndWait({ address: config.usdg!, abi: erc20Abi as never, functionName: 'transfer', args: [vault, parsed!] });
+      else await writeAndWait({ address: token!, abi: erc20Abi as never, functionName: 'transfer', args: [vault, parsed!] });
       setAmount('');
       onDone();
     } catch (e) {
@@ -213,19 +289,35 @@ function DepositCard({ vault, state, onDone }: { vault: Address; state: VaultSta
   }
   return (
     <Card title="Deposit">
-      <p className="mb-3 text-sm text-ink-300">Anyone can deposit. You can also send ETH or USDG to the vault address from any wallet or exchange. Do not send tokenized stocks or other tokens that restrict transfers — they could get stuck.</p>
-      <div className="flex gap-2">
-        <select value={asset} onChange={(e) => setAsset(e.target.value as 'ETH' | 'USDG')} className="rounded-lg border border-ink-600 bg-ink-950 px-3 text-sm">
-          <option>ETH</option>
-          {config.usdg && <option>USDG</option>}
-        </select>
-        <Input className="flex-1" placeholder="0.0" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
-        <Button onClick={() => void deposit()} disabled={busy || !amount || parsed === null || overCap}>{busy ? '…' : 'Deposit'}</Button>
+      <p className="mb-3 text-sm text-ink-300">Anyone can deposit. You can also send ETH, USDG or Robinhood stock tokens to the vault address from any wallet.</p>
+      <div className="mb-3 flex gap-2">
+        {(['ETH', ...(config.usdg ? ['USDG'] : []), ...(config.stocksUrl ? ['STOCK'] : [])] as const).map((a) => (
+          <Button key={a} variant={asset === a ? 'primary' : 'ghost'} onClick={() => { setAsset(a as typeof asset); setAmount(''); }}>{a === 'STOCK' ? 'Stocks' : a}</Button>
+        ))}
       </div>
+      {asset === 'STOCK' && <div className="mb-3"><StockSelect stocks={stocks} value={stockAddr} onChange={setStockAddr} /></div>}
+      <div className="flex gap-2">
+        <Input className="flex-1" placeholder={asset === 'STOCK' ? 'Tokens, e.g. 0.5' : '0.0'} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
+        <Button onClick={() => void deposit()} disabled={busy || !amount || parsed === null || overCap || (asset === 'STOCK' && !stock)}>{busy ? '…' : 'Deposit'}</Button>
+      </div>
+      {asset === 'STOCK' && stock && parsed !== null && (
+        <p className="mt-2 text-xs text-ink-400">≈ {usd(stockValue(parsed, stock))} · 1 token = {Number(stock.multiplier).toFixed(4)} {stock.symbol} shares</p>
+      )}
+      {asset === 'STOCK' && (
+        <p className="mt-2 text-xs text-ink-400">
+          The transfer is simulated before you sign, so a token that refuses the vault never costs gas. Robinhood, as issuer, can still pause, block or burn its stock tokens wherever they are held.
+        </p>
+      )}
       {capStr && (
         <p className={`mt-2 text-xs ${overCap ? 'text-danger' : 'text-ink-400'}`}>
           Beta limit: this website lets a vault hold at most {capStr} {asset} while the contracts are unaudited.
           {overCap && ` This deposit would bring the vault to ${formatUnits(held + parsed!, decimals)} ${asset}.`}
+        </p>
+      )}
+      {asset === 'STOCK' && stockCapUsd !== null && (
+        <p className={`mt-2 text-xs ${overCap ? 'text-danger' : 'text-ink-400'}`}>
+          Beta limit: up to {usd(stockCapUsd)} per stock position while the contracts are unaudited.
+          {overCap && ` This deposit would bring it to ${usd(stockAfterUsd)}.`}
         </p>
       )}
       {err && <div className="mt-3"><Notice tone="danger">{err}</Notice></div>}
@@ -315,8 +407,15 @@ function UnlockCard({ vault, state, ctx, setCtx, getWorker }: {
 function WithdrawCard({ vault, state, busy, onRun }: {
   vault: Address; state: VaultState; busy: boolean; onRun: (f: (w: import('@/lib/signer').WotsWorker, c: KeySetContext) => Promise<string>) => void;
 }) {
-  const [asset, setAsset] = useState<'ETH' | 'USDG' | 'OTHER'>('ETH');
+  const [asset, setAsset] = useState<'ETH' | 'USDG' | 'STOCK' | 'OTHER'>('ETH');
   const [tokenAddr, setTokenAddr] = useState('');
+  const [stockAddr, setStockAddr] = useState<Address | ''>('');
+  const { stocks } = useStocks();
+  const [heldStocks, setHeldStocks] = useState<Map<Address, bigint>>(new Map());
+  useEffect(() => {
+    if (asset === 'STOCK' && stocks.length) stockBalances(vault, stocks).then(setHeldStocks).catch(() => setHeldStocks(new Map()));
+  }, [asset, stocks, vault, state]);
+  const stock = stocks.find((x) => x.address === stockAddr) ?? null;
   const [tokenMeta, setTokenMeta] = useState<{ symbol: string; decimals: number; balance: bigint } | null>(null);
   const [to, setTo] = useState('');
   const [amount, setAmount] = useState('');
@@ -330,8 +429,8 @@ function WithdrawCard({ vault, state, busy, onRun }: {
     if (via === 'relayer' && config.relayerUrl) fetch(`${config.relayerUrl}/info`).then((r) => (r.ok ? r.json() : null)).then((j) => setRelayerInfo(j && j.minFees ? j : null)).catch(() => setRelayerInfo(null));
   }, [via]);
 
-  const token: Address | null = asset === 'ETH' ? ZERO : asset === 'USDG' ? config.usdg : isAddress(tokenAddr) ? getAddress(tokenAddr) : null;
-  const decimals = asset === 'ETH' ? 18 : asset === 'USDG' ? 6 : tokenMeta?.decimals ?? 18;
+  const token: Address | null = asset === 'ETH' ? ZERO : asset === 'USDG' ? config.usdg : asset === 'STOCK' ? stock?.address ?? null : isAddress(tokenAddr) ? getAddress(tokenAddr) : null;
+  const decimals = asset === 'ETH' || asset === 'STOCK' ? 18 : asset === 'USDG' ? 6 : tokenMeta?.decimals ?? 18;
   let parsed: bigint | null = null;
   try {
     parsed = amount ? parseUnits(amount, decimals) : null;
@@ -342,12 +441,17 @@ function WithdrawCard({ vault, state, busy, onRun }: {
   const relayerFee = via === 'relayer' && relayerSupports ? BigInt(relayerInfo!.minFees[token!.toLowerCase()]!) : 0n;
   const relayerAddr = via === 'relayer' && relayerInfo ? relayerInfo.relayer : ZERO;
   // The vault pays amount + relayerFee. Check before signing: a signature that is never mined still burns a one-time key.
-  const available: bigint | null = asset === 'ETH' ? state.eth : asset === 'USDG' ? state.usdg : tokenMeta?.balance ?? null;
+  const available: bigint | null = asset === 'ETH' ? state.eth : asset === 'USDG' ? state.usdg : asset === 'STOCK' ? (stock ? heldStocks.get(stock.address) ?? 0n : null) : tokenMeta?.balance ?? null;
   const overBalance = parsed !== null && available !== null && parsed + relayerFee > available;
   const maxAmount = available !== null && available > relayerFee ? available - relayerFee : 0n;
   const ready = token && isAddress(to) && parsed && parsed > 0n && !overBalance && (via === 'wallet' || relayerSupports);
 
   async function submit(w: import('@/lib/signer').WotsWorker, c: KeySetContext) {
+    if (asset === 'STOCK') {
+      // Issuer pause/blocklist would make the transfer revert; check before a one-time key is spent.
+      const why = await stockPreflight(token!, [{ label: 'this vault', address: vault }, { label: 'the recipient', address: getAddress(to) }]);
+      if (why) throw new Error(why);
+    }
     const queued = await publicClient.readContract({ address: vault, abi: stoqVaultAbi, functionName: 'requiresQueue', args: [token!, parsed!, relayerFee] });
     const deadline = BigInt(Math.floor(Date.now() / 1000) + 3600);
     return withdraw(w, vault, c, { token: token!, to: getAddress(to), amount: parsed!, relayer: relayerAddr, relayerFee, deadline }, queued ? 'wallet' : via, queued);
@@ -357,10 +461,12 @@ function WithdrawCard({ vault, state, busy, onRun }: {
     <Card title="Withdraw">
       <div className="space-y-3">
         <div className="flex gap-2">
-          {(['ETH', ...(config.usdg ? ['USDG'] : []), 'OTHER'] as const).map((a) => (
-            <Button key={a} variant={asset === a ? 'primary' : 'ghost'} onClick={() => setAsset(a as typeof asset)}>{a === 'OTHER' ? 'Other token' : a}</Button>
+          {(['ETH', ...(config.usdg ? ['USDG'] : []), ...(config.stocksUrl ? ['STOCK'] : []), 'OTHER'] as const).map((a) => (
+            <Button key={a} variant={asset === a ? 'primary' : 'ghost'} onClick={() => { setAsset(a as typeof asset); setAmount(''); }}>{a === 'OTHER' ? 'Other token' : a === 'STOCK' ? 'Stocks' : a}</Button>
           ))}
         </div>
+        {asset === 'STOCK' && <StockSelect stocks={stocks} value={stockAddr} onChange={setStockAddr} only={heldStocks} />}
+        {asset === 'STOCK' && stock && parsed !== null && <p className="text-xs text-ink-400">≈ {usd(stockValue(parsed, stock))}</p>}
         {asset === 'OTHER' && (
           <Input label="Token address" value={tokenAddr} onChange={(e) => setTokenAddr(e.target.value.trim())} hint={tokenMeta ? `${tokenMeta.symbol} · balance ${fmt(tokenMeta.balance, tokenMeta.decimals)}` : undefined} />
         )}

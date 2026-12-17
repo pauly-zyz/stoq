@@ -7,6 +7,7 @@ interface Stats {
   vaults: number;
   withdrawals: number;
   tvl: Record<string, string>;
+  stocks?: { usd: string } | null;
 }
 
 function short(v: string) {
@@ -47,7 +48,7 @@ export function LiveStats() {
   const eth = s ? Number(formatUnits(BigInt(s.tvl.ETH ?? '0'), 18)) : 0;
   const items: [string, React.ReactNode][] = [
     ['Vaults', s ? <CountUp to={s.vaults} format={int} /> : '—'],
-    ['Withdrawals', s ? <CountUp to={s.withdrawals} format={int} /> : '—'],
+    ['Stocks secured', s?.stocks ? <CountUp to={Number(s.stocks.usd)} format={(n) => n.toLocaleString(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })} /> : '—'],
     ['ETH secured', s ? <CountUp to={eth} format={(n) => (n >= eth ? short(String(eth)) : n.toFixed(eth < 0.01 ? 5 : 2))} /> : '—'],
     ['Admin keys over funds', 'None'],
   ];

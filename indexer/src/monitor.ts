@@ -97,3 +97,80 @@ export async function deliver(webhook: string | undefined, alerts: Alert[]): Pro
     if (!r.ok) console.error(`alert webhook rejected the message: HTTP ${r.status}`);
   }
 }
+
+// ---------------------------------------------------------------- tokenized stocks (stage 8)
+export const ISSUER_ABI = parseAbi([
+  'event Blocked(address indexed account)',
+  'event Unblocked(address indexed account)',
+  'event Paused()',
+  'event Unpaused()',
+  'event Transfer(address indexed from, address indexed to, uint256 value)',
+]);
+
+/** Per-stock "large withdrawal" thresholds in raw units for a USD amount at the current price. */
+export function stockThresholds(stocks: { address: Address; price: string | null }[], usd: number): Record<string, bigint> {
+  const out: Record<string, bigint> = {};
+  for (const s of stocks) {
+    const p = Number(s.price);
+    if (!(p > 0)) continue;
+    out[s.address] = BigInt(Math.floor((usd / p) * 1e6)) * 10n ** 12n; // tokens have 18 decimals
+  }
+  return out;
+}
+
+/**
+ * Pure: issuer actions that affect Stoq vaults. `isVault` answers for addresses seen in the logs.
+ * - registry Paused: every stock transfer stops (critical); Unpaused (info)
+ * - registry Blocked/Unblocked of a vault (critical / info)
+ * - stock Transfer from a vault to address(0): the issuer burned tokens out of a vault (critical) —
+ *   a vault never burns on its own, so this can only be adminBurn.
+ */
+export function evaluateIssuer(logs: Log[], registry: Address, symbols: Map<string, string>, isVault: (a: string) => boolean): Alert[] {
+  const out: Alert[] = [];
+  for (const log of logs) {
+    let ev: { eventName: string; args: Record<string, unknown> };
+    try {
+      ev = decodeEventLog({ abi: ISSUER_ABI, data: log.data, topics: log.topics }) as never;
+    } catch {
+      continue;
+    }
+    const address = getAddress(log.address);
+    const base = { address, tx: log.transactionHash, block: log.blockNumber?.toString() ?? null };
+    const fromRegistry = address.toLowerCase() === registry.toLowerCase();
+    if (fromRegistry && ev.eventName === 'Paused') out.push({ ...base, kind: 'StockTransfersPaused', severity: 'critical', detail: { scope: 'all Robinhood stock tokens' } });
+    else if (fromRegistry && ev.eventName === 'Unpaused') out.push({ ...base, kind: 'StockTransfersUnpaused', severity: 'info', detail: { scope: 'all Robinhood stock tokens' } });
+    else if (fromRegistry && (ev.eventName === 'Blocked' || ev.eventName === 'Unblocked')) {
+      const acct = String(ev.args.account);
+      if (isVault(acct.toLowerCase())) out.push({ ...base, kind: ev.eventName === 'Blocked' ? 'VaultBlockedByStockIssuer' : 'VaultUnblockedByStockIssuer', severity: ev.eventName === 'Blocked' ? 'critical' : 'info', detail: { vault: getAddress(acct) } });
+    } else if (!fromRegistry && ev.eventName === 'Paused') {
+      out.push({ ...base, kind: 'StockPaused', severity: 'warning', detail: { token: address, symbol: symbols.get(address.toLowerCase()) ?? '?' } });
+    } else if (!fromRegistry && ev.eventName === 'Transfer' && String(ev.args.to) === '0x0000000000000000000000000000000000000000') {
+      const from = String(ev.args.from);
+      if (isVault(from.toLowerCase())) out.push({ ...base, kind: 'StockBurnedFromVault', severity: 'critical', detail: { vault: getAddress(from), token: address, symbol: symbols.get(address.toLowerCase()) ?? '?', amount: str(ev.args.value) } });
+    }
+  }
+  return out;
+}
+
+/** One polling step for issuer actions over [from, to] (keep the window under the RPC's 100k-block list limit). */
+export async function pollIssuer(client: PublicClient, factory: Address, registry: Address, stocks: { address: Address; symbol: string }[], from: bigint, to: bigint): Promise<Alert[]> {
+  const zero = '0x0000000000000000000000000000000000000000' as Address;
+  const tokens = stocks.map((s) => s.address);
+  const [reg, paused, burns] = await Promise.all([
+    client.getLogs({ address: registry, events: [ISSUER_ABI[0], ISSUER_ABI[1], ISSUER_ABI[2], ISSUER_ABI[3]], fromBlock: from, toBlock: to }),
+    tokens.length ? client.getLogs({ address: tokens, event: ISSUER_ABI[2], fromBlock: from, toBlock: to }) : Promise.resolve([]),
+    tokens.length ? client.getLogs({ address: tokens, event: ISSUER_ABI[4], args: { to: zero }, fromBlock: from, toBlock: to }) : Promise.resolve([]),
+  ]);
+  const logs = [...reg, ...paused, ...burns] as Log[];
+  const candidates = new Set<string>();
+  for (const l of logs) {
+    // topic[1] is `account` for Blocked/Unblocked and `from` for Transfer
+    if (l.topics[1]) candidates.add(('0x' + l.topics[1].slice(26)).toLowerCase());
+  }
+  const vaults = new Set<string>();
+  const abi = parseAbi(['function isVault(address) view returns (bool)']);
+  for (const a of candidates) {
+    if (await client.readContract({ address: factory, abi, functionName: 'isVault', args: [a as Address] })) vaults.add(a);
+  }
+  return evaluateIssuer(logs, registry, new Map(stocks.map((s) => [s.address.toLowerCase(), s.symbol])), (a) => vaults.has(a));
+}

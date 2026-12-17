@@ -15,6 +15,7 @@ export function Nav() {
         <nav className="hidden items-center gap-6 text-sm text-ink-300 md:flex">
           <Link href="/create/" className="hover:text-ink-100">Create vault</Link>
           <Link href="/vault/" className="hover:text-ink-100">My vault</Link>
+          <Link href="/stocks/" className="hover:text-ink-100">Stocks</Link>
           <Link href="/stats/" className="hover:text-ink-100">Transparency</Link>
           <Link href="/docs/" className="hover:text-ink-100">Docs</Link>
         </nav>

@@ -2,12 +2,15 @@
 // chain with eth_getLogs (in chunks under the RPC's 10M-block limit) and multicall, then cached by
 // the CDN via Cache-Control. Same response shapes as api.ts for /stats and /vaults/:addr/events.
 // Not available here: /burned (needs a full calldata scan of reverted transactions, see SPEC §12).
+import { usdOf, type Stock } from './stocks.js';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { decodeEventLog, getAddress, isAddress, parseAbiItem, type Address, type Log, type PublicClient } from 'viem';
 import { erc20Abi, stoqVaultAbi } from '@stoq/abi';
 
 export interface ChainIndexOptions {
   client: PublicClient;
+  /** Optional verified stock list with prices (see stocks.ts); adds stock holdings to /stats. Needs Multicall3. */
+  stocks?: () => Promise<Stock[]>;
   factory: Address;
   startBlock: bigint;
   tvlTokens: Address[];
@@ -69,7 +72,18 @@ export function createChainIndexHandler(o: ChainIndexOptions) {
     }
     tvl.ETH = eth.toString();
     for (const t of o.tvlTokens) tvl[t] ??= '0';
-    return { vaults: list.length, withdrawals, tvl, indexedToBlock: head.toString() };
+    return { vaults: list.length, withdrawals, tvl, stocks: await stockHoldings(addrs, head), indexedToBlock: head.toString() };
+  }
+
+  /** Sum of every verified stock token held by all vaults, valued at Robinhood's price. Null if unavailable. */
+  async function stockHoldings(addrs: Address[], head: bigint) {
+    if (!o.stocks) return null;
+    try {
+      return await sumStockHoldings(o.client, addrs, await o.stocks(), head);
+    } catch (e) {
+      console.error('stock holdings unavailable:', e instanceof Error ? e.message.slice(0, 160) : 'unknown');
+      return null;
+    }
   }
 
   async function events(vault: Address) {
@@ -119,4 +133,26 @@ export function createChainIndexHandler(o: ChainIndexOptions) {
       return send(500, { error: 'internal error' });
     }
   };
+}
+
+/** Totals of each stock held across `owners` (Multicall3, 300 calls per request), valued in USD. */
+export async function sumStockHoldings(client: PublicClient, owners: Address[], list: Stock[], blockNumber?: bigint) {
+  const totals = new Map<Address, bigint>();
+  const calls = owners.flatMap((v) => list.map((s) => ({ token: s.address, owner: v })));
+  for (let i = 0; i < calls.length; i += 300) {
+    const part = calls.slice(i, i + 300);
+    const r = await client.multicall({
+      allowFailure: true,
+      blockNumber,
+      contracts: part.map((c) => ({ address: c.token, abi: erc20Abi, functionName: 'balanceOf', args: [c.owner] }) as const),
+    });
+    r.forEach((x, k) => {
+      if (x.status === 'success' && (x.result as bigint) > 0n) totals.set(part[k]!.token, (totals.get(part[k]!.token) ?? 0n) + (x.result as bigint));
+    });
+  }
+  const holdings = list
+    .filter((s) => totals.has(s.address))
+    .map((s) => ({ symbol: s.symbol, name: s.name, address: s.address, amount: totals.get(s.address)!.toString(), usd: usdOf(totals.get(s.address)!, s.price).toFixed(2) }))
+    .sort((a, b) => Number(b.usd) - Number(a.usd));
+  return { usd: holdings.reduce((t, h) => t + Number(h.usd), 0).toFixed(2), tracked: list.length, holdings };
 }

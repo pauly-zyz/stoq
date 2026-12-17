@@ -68,3 +68,14 @@ compiler v0.8.28+commit.7893614a, constructor args from `robinhood-mainnet.json`
   Messages carry both `content` (Discord) and `text` (Slack).
 - Test it: `GET /api/monitor?test=1` with `Authorization: Bearer $CRON_SECRET` sends one "TestAlert" message.
   Test mode is refused when `CRON_SECRET` is not set, so the public cannot spam the webhook.
+
+## Tokenized stocks in stats and monitoring (2026-12-17)
+- `/api/indexer/stats` adds `stocks: { usd, tracked, holdings[] }`: every verified Robinhood stock token held by any vault
+  (Multicall3 `balanceOf`), valued at Robinhood's price. `null` when the price source is unreachable; set `STOCKS=off` to disable.
+- `/api/monitor` (every 5 min) also alerts on:
+  - `LargeWithdrawal` of a stock worth at least `STOCK_LARGE_USD` (default 5000), with symbol and USD value;
+  - `StockTransfersPaused` (critical): Robinhood paused every stock token via its registry;
+  - `VaultBlockedByStockIssuer` (critical): Robinhood blocked a Stoq vault;
+  - `StockBurnedFromVault` (critical): stock tokens burned out of a vault (only the issuer's `adminBurn` can do this);
+  - `StockPaused` (warning): a single stock token paused.
+- `/stocks/` lists every available stock token with price; the list follows Robinhood's API automatically.

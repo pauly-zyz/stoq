@@ -115,3 +115,40 @@ export async function verifyStockAddresses(
   }
   return { ok, bad };
 }
+
+/**
+ * A cached source of verified stocks with prices. Used by /api/stocks, the indexer's TVL and the monitor.
+ * Addresses are verified once per instance (deployed code does not change); prices are refetched each call.
+ */
+export function createStockSource(o: { client: StorageReader; chainId: number; api?: string; fetchImpl?: typeof fetch }) {
+  const api = o.api ?? 'https://api.robinhood.com/rhj';
+  const f = o.fetchImpl ?? fetch;
+  const verified = new Set<string>();
+  const rejected = new Set<string>();
+  async function getJson<T>(path: string): Promise<T> {
+    const r = await f(`${api}${path}`, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(10_000) });
+    if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
+    return (await r.json()) as T;
+  }
+  return async function load(): Promise<Stock[]> {
+    const [{ assets }, prices] = await Promise.all([
+      getJson<{ assets: RhAsset[] }>('/assets'),
+      getJson<{ quotes: RhQuote[] }>('/prices').catch(() => ({ quotes: [] as RhQuote[] })),
+    ]);
+    const candidates = assets
+      .flatMap((a) => a.deployments.filter((d) => d.chainId === o.chainId && isAddress(d.contractAddress)).map((d) => getAddress(d.contractAddress) as Address))
+      .filter((a) => !verified.has(a.toLowerCase()) && !rejected.has(a.toLowerCase()));
+    if (candidates.length) {
+      const { ok, bad } = await verifyStockAddresses(o.client, candidates, undefined, 12);
+      ok.forEach((a) => verified.add(a));
+      bad.forEach((a) => rejected.add(a));
+    }
+    return buildStockList(assets, prices.quotes, o.chainId, verified);
+  };
+}
+
+/** USD value of `raw` units (18 decimals) at a decimal price string. */
+export function usdOf(raw: bigint, price: string | null): number {
+  if (!price) return 0;
+  return (Number(raw) / 1e18) * Number(price);
+}

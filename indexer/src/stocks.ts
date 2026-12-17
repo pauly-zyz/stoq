@@ -142,6 +142,13 @@ export function createStockSource(o: { client: StorageReader; chainId: number; a
       const { ok, bad } = await verifyStockAddresses(o.client, candidates, undefined, 12);
       ok.forEach((a) => verified.add(a));
       bad.forEach((a) => rejected.add(a));
+      // Second, gentler pass for reads that failed (rate limits on a cold instance), so the list is complete at once.
+      const unknown = candidates.filter((a) => !ok.has(a.toLowerCase()) && !bad.has(a.toLowerCase()));
+      if (unknown.length) {
+        const again = await verifyStockAddresses(o.client, unknown, undefined, 3);
+        again.ok.forEach((a) => verified.add(a));
+        again.bad.forEach((a) => rejected.add(a));
+      }
     }
     return buildStockList(assets, prices.quotes, o.chainId, verified);
   };
